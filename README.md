@@ -8,7 +8,18 @@ wait wherever they like and come back when it is their turn.
 
 ![Patient, reception, doctor and TV screens](docs/design/00-overview-all-screens.png)
 
-> In progress. See [docs/TASKS.md](docs/TASKS.md) for what is done and what is next.
+**Try it: [waitroam.vercel.app](https://waitroam.vercel.app)**
+
+1. Take a token as a patient at [/c/aarogya-clinic](https://waitroam.vercel.app/c/aarogya-clinic).
+2. In another window, [sign in](https://waitroam.vercel.app/login) as reception with
+   `desk@aarogya.example` and `waitroam-demo`, then call that patient.
+3. Watch the phone page change at once, and the
+   [waiting room TV](https://waitroam.vercel.app/tv/aarogya-clinic) too.
+
+The first visit may take up to a minute, because the free server sleeps when nobody uses it. Everyone
+can sign in to this demo clinic, so please do not enter a real name or number.
+
+[docs/TASKS.md](docs/TASKS.md) shows how it was built, step by step.
 
 ## Stack
 
