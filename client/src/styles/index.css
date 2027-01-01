@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wdth.css';
+@import '@fontsource-variable/anek-devanagari/wght.css';
+
+/*
+ * Colour says what to do, on every screen:
+ *   wait (blue) = keep waiting, soon (yellow) = almost your turn, now (green) = go in.
+ */
+:root {
+  --bg: #edf0fa;
+  --card: #ffffff;
+  --field: #f5f7fd;
+  --line: #dce1f1;
+  --ink: #10183a;
+  --mute: #56608a;
+  --wait: #2f4bff;
+  --wait-soft: #e5e9ff;
+  --wait-ink: #2238c9;
+  --soon-soft: #fff2cc;
+  --soon-ink: #6a4a00;
+  --danger: #c9252f;
+  --danger-soft: #fde5e6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0a0f22;
+    --card: #141b36;
+    --field: #0f1530;
+    --line: #29325a;
+    --ink: #eef1ff;
+    --mute: #a0aad0;
+    --wait: #4a62ff;
+    --wait-soft: #222d66;
+    --wait-ink: #b9c4ff;
+    --soon-soft: #3b3014;
+    --soon-ink: #ffd566;
+    --danger: #ff8b90;
+    --danger-soft: #431c28;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+
+  --color-wait: var(--wait);
+  --color-wait-soft: var(--wait-soft);
+  --color-wait-ink: var(--wait-ink);
+  --color-soon: #ffc633;
+  --color-soon-deep: #3a2900;
+  --color-soon-soft: var(--soon-soft);
+  --color-soon-ink: var(--soon-ink);
+  --color-now: #2ad483;
+  --color-now-deep: #06341f;
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-wait;
+  }
+}
+
+/* Token numbers: narrow, heavy and easy to read from across a room. */
+@utility token-number {
+  font-stretch: 78%;
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}

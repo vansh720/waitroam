@@ -1,0 +1,40 @@
+import { Logo } from '@/components/Logo';
+import { ServerStatus } from '@/components/ServerStatus';
+
+const steps = [
+  { label: 'Go in', token: 'A-20', className: 'bg-now text-now-deep' },
+  { label: 'Almost', token: 'A-21', className: 'bg-soon text-soon-deep' },
+  { label: 'Wait', token: 'A-22', className: 'bg-white text-[#10183a]' },
+];
+
+export function HomePage() {
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 p-4 sm:p-6">
+      <section className="flex flex-1 flex-col rounded-3xl bg-wait p-6 text-white sm:p-12">
+        <Logo />
+
+        <h1 className="mt-14 max-w-3xl text-5xl leading-[0.98] font-extrabold tracking-tight text-balance sm:text-7xl lg:text-8xl">
+          Nobody likes a waiting room.
+        </h1>
+        <p className="mt-5 max-w-lg text-lg sm:text-xl">
+          Scan the code at your clinic, take a token, and wait wherever you like.
+        </p>
+
+        <ul className="mt-auto grid grid-cols-3 gap-3 pt-14 sm:gap-4">
+          {steps.map((step) => (
+            <li key={step.token} className={`rounded-2xl p-4 sm:p-6 ${step.className}`}>
+              <span className="font-semibold">{step.label}</span>
+              <span className="mt-7 block text-4xl token-number sm:mt-10 sm:text-7xl lg:mt-14 lg:text-9xl">
+                {step.token}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <footer className="px-2">
+        <ServerStatus />
+      </footer>
+    </main>
+  );
+}
