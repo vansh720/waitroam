@@ -2,6 +2,7 @@ import { timesText } from '@/lib/format';
 
 export const en = {
   otherLanguage: 'हिंदी',
+  slow: 'This is taking long. The server may be starting, which needs up to a minute.',
 
   join: {
     title: ['Take a token.', 'Wait wherever you like.'],

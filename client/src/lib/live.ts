@@ -6,9 +6,9 @@ type ServerEvents = { 'queue-changed': (change: { doctorId: string }) => void };
 type LiveSocket = Socket<ServerEvents, Record<string, never>>;
 type Connection = { socket: LiveSocket; users: number };
 
-// The host that forwards /api in production may not forward WebSockets. VITE_LIVE_URL then points
-// straight to the server. The connection uses no cookies, so another address is fine.
-const LIVE_URL: string = import.meta.env.VITE_LIVE_URL ?? window.location.origin;
+// The host that forwards /api in production does not forward WebSockets, so there the connection
+// goes straight to the server. It uses no cookies, so another address is fine.
+const LIVE_URL: string = import.meta.env.VITE_SERVER_URL ?? window.location.origin;
 
 /** One connection per clinic, shared by everything on the page that follows it. */
 const connections = new Map<string, Connection>();

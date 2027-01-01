@@ -65,12 +65,8 @@ it('loads the models it needs without help from the tests', () => {
   expect(mongoose.modelNames()).toEqual(expect.arrayContaining(['Clinic', 'Doctor', 'Staff']));
 });
 
-describe('CORS', () => {
-  it('allows only the configured client', async () => {
-    const allowed = await request(app).get('/api/health').set('Origin', 'http://localhost:5173');
-    const blocked = await request(app).get('/api/health').set('Origin', 'https://evil.example');
+it('lets nothing on the way keep a copy of an answer', async () => {
+  const res = await request(app).get('/api/health');
 
-    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:5173');
-    expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
-  });
+  expect(res.headers['cache-control']).toBe('private, no-cache');
 });

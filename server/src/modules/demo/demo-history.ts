@@ -1,9 +1,9 @@
 /** Six weeks of made-up visits, so the demo clinic has something to show on the Analytics page. */
 import type { Types } from 'mongoose';
-import { addMinutes, dayIn, daysUntil, weekdayOf } from '../lib/time.js';
-import type { Clinic } from '../modules/clinics/clinic.model.js';
-import type { Doctor } from '../modules/doctors/doctor.model.js';
-import { TokenModel, type TokenSource } from '../modules/queue/token.model.js';
+import { addMinutes, dayIn, daysUntil, weekdayOf } from '../../lib/time.js';
+import type { Clinic } from '../clinics/clinic.model.js';
+import type { Doctor } from '../doctors/doctor.model.js';
+import { TokenModel, type TokenSource } from '../queue/token.model.js';
 
 const DAYS = 42;
 /** How full each hour is. Above 1, more patients come than the doctor can see. */

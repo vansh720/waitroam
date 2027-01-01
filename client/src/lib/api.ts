@@ -1,3 +1,5 @@
+import { watchSlow } from '@/lib/slow';
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -27,15 +29,18 @@ type ErrorBody = {
  * production. That keeps the login cookie first-party, which Safari requires.
  */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  });
+  const res = await watchSlow(
+    fetch(`/api${path}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...init?.headers },
+    }),
+  );
 
   // A proxy or host can answer with HTML, so the body may not be JSON.
   const body: unknown = await res.json().catch(() => null);
 
-  if (!res.ok) {
+  // Only 204 has no body. Without one, the answer came from a host whose server is not up yet.
+  if (!res.ok || (body === null && res.status !== 204)) {
     const error = (body as ErrorBody | null)?.error;
     throw new ApiError(
       res.status,

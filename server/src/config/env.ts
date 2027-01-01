@@ -14,15 +14,20 @@ const envSchema = z
     DB_NAME: z.string().min(1).default('waitroam'),
     DNS_SERVERS: z.string().default('').transform(commaList),
     JWT_SECRET: z.string().min(32, 'Use at least 32 random characters'),
-    CLIENT_ORIGINS: z.string().default('http://localhost:5173').transform(commaList),
+    ORIGIN_SECRET: z.string().default(''),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
     VAPID_PUBLIC_KEY: z.string().default(''),
     VAPID_PRIVATE_KEY: z.string().default(''),
     VAPID_SUBJECT: z.string().default('mailto:hello@waitroam.example'),
+    DEMO_PASSWORD: z.string().default(''),
   })
   .refine((env) => Boolean(env.VAPID_PUBLIC_KEY) === Boolean(env.VAPID_PRIVATE_KEY), {
     path: ['VAPID_PRIVATE_KEY'],
     message: 'Set both VAPID keys, or leave both empty to turn notifications off',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.ORIGIN_SECRET.length >= 32, {
+    path: ['ORIGIN_SECRET'],
+    message: 'Needed in production, at least 32 random characters. The website sends it too',
   });
 
 const result = envSchema.safeParse(process.env);

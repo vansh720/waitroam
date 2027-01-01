@@ -4,7 +4,7 @@ import { createApp } from '../src/app.js';
 import { dayIn, daysUntil, weekdayOf } from '../src/lib/time.js';
 import { TokenModel } from '../src/modules/queue/token.model.js';
 import { buildReport, type HourCount } from '../src/modules/reports/report.js';
-import { addDemoHistory } from '../src/scripts/demo-history.js';
+import { addDemoHistory } from '../src/modules/demo/demo-history.js';
 import { useTestDb } from './helpers/db.js';
 import { createClinic, signedIn } from './helpers/factory.js';
 

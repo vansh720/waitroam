@@ -16,5 +16,5 @@ Each task is built, tested and pushed on its own.
 - [x] **8. PWA**: install, offline token, push notifications, sound and vibration on your turn
 - [x] **9. Clinic tools**: analytics with a CSV file, QR poster, settings for the clinic, doctors
       and team, change a password, set up a new clinic
-- [ ] **10. Release**: GitHub Actions, deploy on free hosting,
-      real visitor address behind the host's proxy for the rate limits
+- [ ] **10. Release**: tests on GitHub Actions, settings for Vercel and Render, real visitor address
+      for the rate limits, a demo clinic that repairs itself, the site online

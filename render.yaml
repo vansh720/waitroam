@@ -1,0 +1,43 @@
+# The server on Render. "Put it online" in the README has the steps.
+services:
+  - type: web
+    name: waitroam-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build -w server
+    startCommand: node server/dist/index.js
+    healthCheckPath: /api/health
+    # Waits for the tests on GitHub.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - server/**
+        - package.json
+        - package-lock.json
+        - .node-version
+        - render.yaml
+      ignoredPaths:
+        - server/tests/**
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_NAME
+        value: waitroam_live
+      - key: JWT_SECRET
+        generateValue: true
+      # Vercel needs the same value.
+      - key: ORIGIN_SECRET
+        generateValue: true
+      # Everyone may try the demo clinic, so this password is no secret.
+      - key: DEMO_PASSWORD
+        value: waitroam-demo
+      - key: VAPID_SUBJECT
+        value: https://github.com/vansh720/waitroam
+      # Render asks for these three.
+      - key: MONGODB_URI
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false

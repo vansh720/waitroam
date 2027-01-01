@@ -3,6 +3,7 @@ import type { Dictionary } from './en';
 // The wording avoids verb forms that would guess whether the patient or doctor is a man or a woman.
 export const hi: Dictionary = {
   otherLanguage: 'English',
+  slow: 'थोड़ा समय लग रहा है। सर्वर शायद अभी शुरू हो रहा है, इसमें एक मिनट तक लग सकता है।',
 
   join: {
     title: ['टोकन लें।', 'जहाँ चाहें, इंतज़ार करें।'],

@@ -1,5 +1,7 @@
 # Waitroam
 
+[![CI](https://github.com/vansh720/waitroam/actions/workflows/ci.yml/badge.svg)](https://github.com/vansh720/waitroam/actions/workflows/ci.yml)
+
 Patients sit in clinics for hours because nobody can tell them when their turn will come.
 Waitroam gives them a token on their phone with a live position and an expected time, so they can
 wait wherever they like and come back when it is their turn.
@@ -16,11 +18,12 @@ wait wherever they like and come back when it is their turn.
 | Server | Node.js, Express, TypeScript, MongoDB with Mongoose, Zod |
 | Live   | Socket.IO                                                |
 | App    | Service worker with Workbox, Web Push                    |
-| Tests  | Vitest, Supertest                                        |
+| Tests  | Vitest, Supertest, GitHub Actions                        |
+| Hosts  | Vercel, Render, MongoDB Atlas, all on free plans         |
 
 ## Run it locally
 
-You need Node.js 22.12 or newer and MongoDB running on your machine.
+You need Node.js 22.12 to 24 and MongoDB running on your machine.
 
 ```bash
 git clone https://github.com/vansh720/waitroam.git
@@ -81,6 +84,34 @@ The demo clinic has these logins. The password is `waitroam-demo` for all of the
 
 The server tests use the local MongoDB. Each test file makes its own `waitroam_test_...` database
 and removes it afterwards.
+
+## Put it online
+
+The website runs on [Vercel](https://vercel.com), the server on [Render](https://render.com) and the
+data in [MongoDB Atlas](https://www.mongodb.com/atlas). The settings for both hosts are in
+`vercel.json` and `render.yaml`.
+
+1. **Atlas.** Under Network Access, allow `0.0.0.0/0`, because a free Render server has no address of
+   its own. The database still needs its password.
+2. **Render.** Choose New, then Blueprint, and pick this repository. Enter `MONGODB_URI` and a pair
+   of keys from `npx web-push generate-vapid-keys`. Render makes the other secrets.
+3. **Vercel.** Import this repository and add two environment variables before the first deploy:
+   `VITE_SERVER_URL`, the address of the Render service without a slash at the end, and
+   `ORIGIN_SECRET`, copied from the Environment page of the Render service.
+
+After that, a push to `main` updates both. Render waits until the tests on GitHub have passed.
+
+- **One address for the browser.** Vercel forwards `/api` to Render, so the login cookie belongs to
+  the website and Safari keeps it. Only the live connection goes straight to Render.
+- **Nobody goes around the website.** Vercel adds a secret to each request and writes down the
+  visitor's address. The server refuses requests without the secret, so nobody can invent an address
+  to get past the limits on passwords and tokens.
+- **A free server sleeps.** Render stops it after 15 minutes without visitors, and starting again
+  takes about a minute. The app says so while people wait. Until it runs again, the names and numbers
+  of the last day also stay in the database.
+- **The demo repairs itself.** Everyone knows its password, so the server puts the demo clinic back
+  as it was when it starts and every hour. Anyone can sign in there, so do not enter real names or
+  numbers. The demo on the public site has no admin: to try the settings, set up your own clinic.
 
 ## How the queue stays correct
 
