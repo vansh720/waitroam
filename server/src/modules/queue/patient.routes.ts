@@ -6,6 +6,8 @@ import { dayIn } from '../../lib/time.js';
 import { validate } from '../../lib/validate.js';
 import { ClinicModel } from '../clinics/clinic.model.js';
 import { DoctorModel } from '../doctors/doctor.model.js';
+import { pushPhoneSchema } from '../push/push.schema.js';
+import { addPhone, pushKey } from '../push/push.service.js';
 import { joinSchema } from './queue.schema.js';
 import {
   addToken,
@@ -28,6 +30,8 @@ const joinLimiter = rateLimit({
   handler: (_req, _res, next) =>
     next(new AppError(429, 'TOO_MANY_TRIES', 'Too many tokens from here. Please ask at the desk.')),
 });
+
+const tokenExpired = () => new AppError(409, 'TOKEN_EXPIRED', 'This token is from another day.');
 
 async function findClinic(slug: string) {
   const clinic = await ClinicModel.findOne({ slug: slug.toLowerCase() }).lean();
@@ -59,10 +63,10 @@ async function findToken(publicId: string) {
   }
 
   const today = dayIn(clinic.timezone);
-  const view = (current: Token) =>
-    patientTokenView({ doctor, day: token.day }, current, clinic, today);
+  const line = { doctor, day: token.day };
+  const view = (current: Token) => patientTokenView(line, current, clinic, today);
 
-  return { token, view, isToday: token.day === today };
+  return { token, view, line, isToday: token.day === today };
 }
 
 export const patientRouter = Router();
@@ -101,12 +105,26 @@ patientRouter.get('/tokens/:publicId', async (req, res) => {
   res.json({ token: await view(token) });
 });
 
+patientRouter.get('/push-key', (_req, res) => {
+  res.json({ key: pushKey });
+});
+
+/** Signs this phone up for notifications about the token. */
+patientRouter.post('/tokens/:publicId/phones', async (req, res) => {
+  const phone = validate(pushPhoneSchema, req.body);
+  const { token, line, isToday } = await findToken(req.params.publicId);
+  if (!isToday) throw tokenExpired();
+
+  await addPhone(line, token, phone);
+  res.status(204).end();
+});
+
 /** Runs a change on the patient's own token and answers with its new state. */
 function patientAction(path: string, action: (token: Token) => Promise<void>) {
   patientRouter.post(`/tokens/:publicId/${path}`, async (req, res) => {
     const publicId = req.params.publicId as string;
     const { token, view, isToday } = await findToken(publicId);
-    if (!isToday) throw new AppError(409, 'TOKEN_EXPIRED', 'This token is from another day.');
+    if (!isToday) throw tokenExpired();
 
     await action(token);
     const updated = await TokenModel.findOne({ publicId }).lean<Token>();

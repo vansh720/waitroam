@@ -5,7 +5,7 @@ import { loadQueue, type Line } from './queue.service.js';
 import { returningPlace, type Queue } from './queue.js';
 import type { Token } from './token.model.js';
 
-const codeOf = ({ doctor }: Line, token: Token) => `${doctor.prefix}-${token.number}`;
+export const codeOf = ({ doctor }: Line, token: Token) => `${doctor.prefix}-${token.number}`;
 
 export const clinicView = (clinic: Clinic & { _id: Types.ObjectId }) => ({
   id: clinic._id.toString(),
@@ -72,13 +72,15 @@ const NEXT_ON_BOARD = 4;
 
 /** One room on the waiting room TV. Everyone can see it, so it has codes and no names. */
 export async function boardRoomView(line: Line) {
-  const { serving, breakUntil, waiting } = await loadQueue(line);
+  const { serving, breakUntil, waiting, waitFor } = await loadQueue(line);
   return {
     doctor: doctorView(line),
     /** `calledAt` changes when the patient is called again, so the TV can draw attention to it. */
     serving: serving && { code: codeOf(line, serving), calledAt: serving.lastCalledAt },
     breakUntil,
     next: waiting.slice(0, NEXT_ON_BOARD).map((token) => codeOf(line, token)),
+    /** The next patient should be at the clinic by now. */
+    isNextSoon: waitFor(0).isAlmost,
   };
 }
 

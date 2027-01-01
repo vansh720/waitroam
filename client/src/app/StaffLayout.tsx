@@ -10,7 +10,7 @@ export function StaffLayout() {
   const session = useSession();
   const logout = useLogout();
 
-  if (session.isPending) {
+  if (session.isPending && session.fetchStatus !== 'paused') {
     return (
       <p role="status" className="grid min-h-dvh place-items-center text-lg text-mute">
         Opening your clinic
@@ -18,7 +18,7 @@ export function StaffLayout() {
     );
   }
 
-  if (session.isError) {
+  if (session.data === undefined) {
     return (
       <PageMessage
         title="We can't reach the server"

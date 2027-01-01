@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/Button';
 import { ErrorNote } from '@/components/ErrorNote';
 import { TextField } from '@/components/TextField';
+import { useSoundAfterTap } from '@/features/patient/alerts/alerts';
 import {
   isActive,
   savedToken,
@@ -22,8 +23,9 @@ export function JoinPage() {
   const { slug = '' } = useParams();
   const { t } = useLanguage();
   const clinic = useClinic(slug);
+  useSoundAfterTap();
 
-  if (clinic.isPending) return <PatientLoading />;
+  if (clinic.isPending && clinic.fetchStatus !== 'paused') return <PatientLoading />;
   if (!clinic.data) {
     return (
       <LoadError

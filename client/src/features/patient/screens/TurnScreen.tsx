@@ -1,17 +1,31 @@
 import { DoorOpen } from 'lucide-react';
+import { OfflineNotice } from '@/components/OfflineNotice';
 import { errorText, useLanguage } from '@/i18n/language';
 import { useTokenAction, type OpenToken } from '../patient';
 import { PatientPage } from '../PatientPage';
 import { Ticket, TicketTear } from '../Ticket';
 
-export function TurnScreen({ token }: { token: OpenToken }) {
-  const { t } = useLanguage();
+type TurnScreenProps = {
+  token: OpenToken;
+  /** When the phone lost contact with the server, or null while it is connected. */
+  staleSince: number | null;
+};
+
+export function TurnScreen({ token, staleSince }: TurnScreenProps) {
+  const { t, formatTime } = useLanguage();
   const delay = useTokenAction(token.publicId, 'delay');
   const { clinic, doctor } = token;
   const roomSize = doctor.room.length > 8 ? 'text-[min(3rem,14cqi)]' : 'text-7xl';
 
   return (
     <PatientPage tone="now" title={clinic.name} subtitle={`${doctor.name}, ${doctor.room}`}>
+      {staleSince !== null && (
+        <OfflineNotice
+          title={t.offline.title}
+          text={t.offline.text(formatTime(staleSince, clinic.timezone))}
+        />
+      )}
+
       <div role="status" className="mt-10 animate-rise">
         <h1 className="text-7xl leading-[0.95] font-extrabold tracking-tight text-balance">
           {t.turn.title}

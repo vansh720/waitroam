@@ -22,6 +22,7 @@ export const hi: Dictionary = {
   token: {
     yours: 'आपका टोकन',
     live: 'लाइव',
+    savedCopy: 'सेव की गई कॉपी',
     peopleAhead: (count) => (count === 1 ? 'व्यक्ति आपसे पहले' : 'लोग आपसे पहले'),
     minutes: 'मिनट बाकी',
     minutesAsOf: (time) => `मिनट, ${time} के अनुसार`,
@@ -38,6 +39,21 @@ export const hi: Dictionary = {
     directions: 'क्लिनिक का रास्ता',
     expectedAt: 'अनुमानित समय',
     cancel: 'टोकन रद्द करें',
+  },
+
+  alerts: {
+    label: 'सूचनाएँ',
+    off: 'समय होने पर सूचना पाएँ।',
+    turnOn: 'चालू करें',
+    on: 'इस फ़ोन पर सूचना आएगी।',
+    failed: 'सूचनाएँ चालू नहीं हो पाईं। यह पेज खुला रखें, बारी आने पर घंटी बजेगी।',
+    blocked: 'इस साइट की सूचनाएँ बंद हैं। यह पेज खुला रखें, बारी आने पर घंटी बजेगी।',
+    unavailable: 'यह पेज खुला रखें। बारी आने पर घंटी बजेगी।',
+    needsHomeScreen:
+      'सूचना पाने के लिए Share दबाएँ, फिर "Add to Home Screen" चुनें और Waitroam वहीं से खोलें।',
+    install: 'होम स्क्रीन पर जोड़ें',
+    welcomeTitle: 'आप लाइन में हैं',
+    welcomeText: (code) => `टोकन ${code}। बारी पास आने पर सूचना आएगी।`,
   },
 
   cancel: {

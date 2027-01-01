@@ -6,16 +6,24 @@ const commaList = (value: string) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(4000),
-  MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017'),
-  DB_NAME: z.string().min(1).default('waitroam'),
-  DNS_SERVERS: z.string().default('').transform(commaList),
-  JWT_SECRET: z.string().min(32, 'Use at least 32 random characters'),
-  CLIENT_ORIGINS: z.string().default('http://localhost:5173').transform(commaList),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
-});
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(4000),
+    MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017'),
+    DB_NAME: z.string().min(1).default('waitroam'),
+    DNS_SERVERS: z.string().default('').transform(commaList),
+    JWT_SECRET: z.string().min(32, 'Use at least 32 random characters'),
+    CLIENT_ORIGINS: z.string().default('http://localhost:5173').transform(commaList),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
+    VAPID_PUBLIC_KEY: z.string().default(''),
+    VAPID_PRIVATE_KEY: z.string().default(''),
+    VAPID_SUBJECT: z.string().default('mailto:hello@waitroam.example'),
+  })
+  .refine((env) => Boolean(env.VAPID_PUBLIC_KEY) === Boolean(env.VAPID_PRIVATE_KEY), {
+    path: ['VAPID_PRIVATE_KEY'],
+    message: 'Set both VAPID keys, or leave both empty to turn notifications off',
+  });
 
 const result = envSchema.safeParse(process.env);
 

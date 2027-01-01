@@ -11,6 +11,8 @@ export type BoardRoom = {
   breakUntil: string | null;
   /** The next few codes, in order. */
   next: string[];
+  /** The next patient should be at the clinic by now. */
+  isNextSoon: boolean;
 };
 
 type Board = { clinic: Clinic; rooms: BoardRoom[] };

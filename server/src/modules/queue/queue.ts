@@ -12,6 +12,10 @@ const RECENT_VISITS = 10;
 const LONGEST_VISIT = 60;
 /** How many people stay ahead of a patient who missed their turn and came back. */
 const AHEAD_OF_RETURNING = 2;
+/** With this many people ahead, a patient should be walking back. */
+const ALMOST = 2;
+/** Time to get back to the clinic, in minutes. */
+const WAY_BACK = 15;
 
 export type Queue = ReturnType<typeof buildQueue>;
 
@@ -39,7 +43,17 @@ export function buildQueue(
   /** The wait for someone with this many people ahead of them, not counting the one inside. */
   const waitFor = (ahead: number) => {
     const waitMinutes = Math.round(untilFree + ahead * pace);
-    return { ahead, waitMinutes, expectedAt: addMinutes(now, waitMinutes) };
+    const expectedAt = addMinutes(now, waitMinutes);
+    const canLeave = waitMinutes > WAY_BACK + 5;
+    return {
+      ahead,
+      waitMinutes,
+      expectedAt,
+      /** Time to come back. In a long break even the next patient can stay away a while longer. */
+      isAlmost: ahead <= ALMOST && !(breakUntil && canLeave),
+      /** How long the patient can stay away, or null when it is not worth leaving. */
+      freeUntil: canLeave ? addMinutes(expectedAt, -WAY_BACK) : null,
+    };
   };
 
   return {

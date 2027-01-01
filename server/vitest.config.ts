@@ -9,6 +9,9 @@ export default defineConfig({
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
       JWT_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
+      // Turns notifications on. The tests replace the library that sends them.
+      VAPID_PUBLIC_KEY: 'public-key-for-tests',
+      VAPID_PRIVATE_KEY: 'private-key-for-tests',
     },
   },
 });

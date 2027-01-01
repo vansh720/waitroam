@@ -15,6 +15,7 @@ wait wherever they like and come back when it is their turn.
 | Client | React, TypeScript, Vite, Tailwind CSS, TanStack Query    |
 | Server | Node.js, Express, TypeScript, MongoDB with Mongoose, Zod |
 | Live   | Socket.IO                                                |
+| App    | Service worker with Workbox, Web Push                    |
 | Tests  | Vitest, Supertest                                        |
 
 ## Run it locally
@@ -38,6 +39,21 @@ in as reception in another window and call them.
 The waiting room TV is at http://localhost:5173/tv/aarogya-clinic. It needs no sign in, because it
 shows token codes and no names.
 
+### Try the installed app
+
+Install, offline mode and notifications work only in a real build, so `npm run dev` leaves them out.
+
+```bash
+npx web-push generate-vapid-keys     # put both keys in server/.env to turn notifications on
+npm run preview                      # builds both apps and opens on http://localhost:4173
+```
+
+Take a token at http://localhost:4173/c/aarogya-clinic, turn notifications on and close the tab.
+Then call that patient from the reception screen. Browsers allow all this on `localhost`. A phone
+needs the site on `https`.
+
+### Demo logins
+
 The demo clinic has these logins. The password is `waitroam-demo` for all of them.
 
 | Email                   | Role      |
@@ -58,6 +74,7 @@ The demo clinic has these logins. The password is `waitroam-demo` for all of the
 | `npm run lint`      | Check code quality              |
 | `npm run format`    | Format every file               |
 | `npm run build`     | Build both apps for production  |
+| `npm run preview`   | Build, then run the real app    |
 
 The server tests use the local MongoDB. Each test file makes its own `waitroam_test_...` database
 and removes it afterwards.
@@ -95,6 +112,25 @@ The rules are in `server/src/modules/queue/queue.ts` and do not touch the databa
 
 The server keeps the connections in memory, so it runs as one instance. Running several needs a
 [Socket.IO adapter](https://socket.io/docs/v4/adapter/) so they can pass the signal on.
+
+## How the phone calls the patient
+
+- **Three messages, once each.** Come back, go in, and you missed your turn. MongoDB notes what a
+  phone has been told in the same step that checks it, so two changes at the same moment do not
+  send it twice. Calling a patient again sends it again.
+- **The same rule everywhere.** The server decides when it is time to come back. The phone, the TV
+  and the notification all use that answer. In a long break even the next patient can stay away,
+  and hears near its end that it is time.
+- **Works without notifications.** An open page rings and vibrates. The page says which of the two
+  the patient can count on, and what an iPhone needs first.
+- **Opens without internet.** The app and the last answer about the token are saved on the phone.
+  The page says "Saved copy" and how old it is, and shows "Live" only after the server has answered.
+- **Installs on the patient's token.** Each token page has its own start address in the manifest,
+  because an installed iPhone app does not see what the browser has saved.
+- **Updates wait.** A new version starts when nobody is looking at the page.
+- **Little to leak.** A notification has the token code, the doctor and the room, and no patient
+  name. It is encrypted for that one phone. The phone's address is removed after a day, never
+  logged, and accepted only if it belongs to a known push service.
 
 ## Structure
 

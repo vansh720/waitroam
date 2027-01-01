@@ -9,6 +9,7 @@ const queueDaySchema = new Schema({
 });
 
 queueDaySchema.index({ doctor: 1, day: 1 }, { unique: true });
+queueDaySchema.index({ breakUntil: 1 }, { sparse: true });
 
 const QueueDayModel = model('QueueDay', queueDaySchema);
 
@@ -23,6 +24,12 @@ export async function startBreak(doctor: Types.ObjectId, day: string, breakUntil
 
 export async function endBreak(doctor: Types.ObjectId, day: string) {
   await QueueDayModel.updateOne({ doctor, day }, { $unset: { breakUntil: 1 } });
+}
+
+/** Everyone who is on a break right now, in every clinic. */
+export async function doctorsOnBreak(now = new Date()) {
+  const queueDays = await QueueDayModel.find({ breakUntil: { $gt: now } }, { doctor: 1 }).lean();
+  return queueDays.map(({ doctor }) => doctor.toString());
 }
 
 /** The database adds one in a single step, so two people can never get the same number. */

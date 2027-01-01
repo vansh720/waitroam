@@ -4,6 +4,7 @@ import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { startLive } from './modules/live/live.js';
+import { startPush } from './modules/push/push.service.js';
 import { startCleanup } from './modules/queue/cleanup.js';
 
 async function start() {
@@ -11,6 +12,7 @@ async function start() {
   logger.info('Database connected');
 
   startCleanup();
+  startPush();
 
   const server = createServer(createApp());
   const live = startLive(server);

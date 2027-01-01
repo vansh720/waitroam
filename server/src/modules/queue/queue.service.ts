@@ -1,15 +1,15 @@
 /**
  * Every change to a line. Each change names the status it expects, so when two people act at the
  * same moment one of them wins and the other is told that the queue has changed. Every change is
- * also announced to the open screens.
+ * also announced, for the open screens and the phones.
  */
 import { mongo, type Types } from 'mongoose';
 import { AppError } from '../../lib/app-error.js';
 import { addMinutes, dayIn } from '../../lib/time.js';
 import type { Clinic } from '../clinics/clinic.model.js';
 import type { Doctor } from '../doctors/doctor.model.js';
-import { announceChange } from '../live/live.js';
 import { endBreak, findBreak, startBreak, takeNumber } from './queue-day.model.js';
+import { announceChange } from './queue-events.js';
 import { buildQueue, returningPlace } from './queue.js';
 import { LINE_ORDER, TokenModel, type Token, type TokenSource } from './token.model.js';
 

@@ -9,6 +9,7 @@ const dictionaries = { en, hi };
 type Language = keyof typeof dictionaries;
 
 type LanguageValue = {
+  language: Language;
   t: Dictionary;
   toggle: () => void;
   /** A time of day at the clinic, such as 11:20 am. */
@@ -35,6 +36,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<LanguageValue>(
     () => ({
+      language,
       t: dictionaries[language],
       toggle: () => {
         const other = language === 'en' ? 'hi' : 'en';

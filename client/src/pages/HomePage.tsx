@@ -1,6 +1,8 @@
+import { Download } from 'lucide-react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { ServerStatus } from '@/components/ServerStatus';
+import { useInstall } from '@/lib/pwa';
 
 const steps = [
   { label: 'Go in', token: 'A-20', className: 'bg-now text-now-deep' },
@@ -9,6 +11,8 @@ const steps = [
 ];
 
 export function HomePage() {
+  const install = useInstall();
+
   return (
     <main className="flex min-h-dvh flex-col gap-4 p-4 sm:p-6">
       <section className="flex flex-1 flex-col rounded-3xl bg-wait p-6 text-white sm:p-12">
@@ -28,6 +32,16 @@ export function HomePage() {
         <p className="mt-5 max-w-lg text-lg sm:text-xl">
           Scan the code at your clinic, take a token, and wait wherever you like.
         </p>
+        {install && (
+          <button
+            type="button"
+            onClick={install}
+            className="mt-6 inline-flex min-h-12 cursor-pointer items-center gap-2.5 self-start rounded-xl bg-white px-5 pt-0.5 text-lg font-semibold text-[#10183a] focus-visible:outline-white"
+          >
+            <Download className="size-5" aria-hidden="true" />
+            Install the app
+          </button>
+        )}
 
         <ul className="mt-auto grid grid-cols-3 gap-3 pt-14 sm:gap-4">
           {steps.map((step) => (

@@ -1,16 +1,15 @@
-import { canStayAway } from '@/features/patient/patient';
 import { formatTime } from '@/lib/format';
 import { Bilingual } from './Bilingual';
 import type { BoardRoom } from './board';
 
-type RoomPanelProps = { room: BoardRoom; timezone: string; asOf: number };
+type RoomPanelProps = { room: BoardRoom; timezone: string };
 
 /**
  * One doctor on the TV. Every size is in `em`, and the base size follows the space this panel has,
  * so it looks the same with one doctor or with six.
  */
-export function RoomPanel({ room, timezone, asOf }: RoomPanelProps) {
-  const { doctor, serving, breakUntil, next } = room;
+export function RoomPanel({ room, timezone }: RoomPanelProps) {
+  const { doctor, serving, next, isNextSoon } = room;
 
   return (
     <li className="[container-type:size]">
@@ -45,16 +44,11 @@ export function RoomPanel({ room, timezone, asOf }: RoomPanelProps) {
           </div>
         </section>
 
-        <NextCodes
-          next={next}
-          isSoon={!breakUntil || !canStayAway(minutesUntil(breakUntil, asOf))}
-        />
+        <NextCodes next={next} isSoon={isNextSoon} />
       </div>
     </li>
   );
 }
-
-const minutesUntil = (date: string, from: number) => (new Date(date).getTime() - from) / 60_000;
 
 /** What patients should know while nobody is inside. */
 function emptyMessage({ breakUntil, next }: BoardRoom, timezone: string) {

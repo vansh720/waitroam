@@ -23,7 +23,7 @@ export function BoardPage() {
     return (
       <Screen>
         <p role="status" className="m-auto text-[3.5em] font-semibold">
-          {boardMessage(query.error)}
+          {boardMessage(query.error, query.fetchStatus === 'paused')}
         </p>
       </Screen>
     );
@@ -54,12 +54,7 @@ export function BoardPage() {
           className="my-[1.6em] grid min-h-0 flex-1 auto-rows-fr grid-cols-[repeat(var(--across),minmax(0,1fr))] gap-[1.6em] portrait:grid-cols-[repeat(var(--down),minmax(0,1fr))]"
         >
           {rooms.map((room) => (
-            <RoomPanel
-              key={room.doctor.id}
-              room={room}
-              timezone={clinic.timezone}
-              asOf={query.dataUpdatedAt}
-            />
+            <RoomPanel key={room.doctor.id} room={room} timezone={clinic.timezone} />
           ))}
         </ul>
       ) : (
@@ -103,8 +98,8 @@ function Screen({ children }: { children: ReactNode }) {
   );
 }
 
-function boardMessage(error: Error | null) {
-  if (!error) return 'Opening the board';
+function boardMessage(error: Error | null, isOffline: boolean) {
+  if (!error && !isOffline) return 'Opening the board';
   return error instanceof ApiError && error.status === 404
     ? "We can't find this clinic. Please check the link."
     : "We can't reach the server. Trying again.";
@@ -141,9 +136,9 @@ function JoinCode({ slug }: { slug: string }) {
         title="Code for taking a token"
       />
       <p className="min-w-0 text-[2.05em] leading-[1.3] font-semibold portrait:text-[1.5em]">
-        Scan, take a token and wait outside. Your phone shows your turn.
+        Scan and wait outside. Your phone will call you.
         <span lang="hi" className="block font-medium text-board-ink">
-          स्कैन करें, टोकन लें और बाहर इंतज़ार करें। आपकी बारी फ़ोन पर दिखेगी।
+          स्कैन करें और बाहर इंतज़ार करें। बारी आने पर फ़ोन बताएगा।
         </span>
       </p>
     </>

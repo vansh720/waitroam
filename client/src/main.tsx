@@ -3,8 +3,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { router } from '@/app/router';
+import { startServiceWorker } from '@/lib/pwa';
 import { queryClient } from '@/lib/query-client';
 import '@/styles/index.css';
+
+startServiceWorker((url) => void router.navigate(url));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

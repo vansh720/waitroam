@@ -1,7 +1,10 @@
-import { QueryCache, QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { onlineManager, QueryCache, QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api';
 
 export const SESSION_KEY = ['session'];
+
+// Without this it believes in a connection until the first change, also in an app opened offline.
+onlineManager.setOnline(navigator.onLine);
 
 const isSignedOut = (error: unknown) => error instanceof ApiError && error.status === 401;
 

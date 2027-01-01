@@ -61,6 +61,8 @@ describe('wait times', () => {
       ahead: 6,
       waitMinutes: 38,
       expectedAt: addMinutes(now, 38),
+      isAlmost: false,
+      freeUntil: addMinutes(now, 23),
     });
   });
 

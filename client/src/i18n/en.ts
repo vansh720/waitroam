@@ -21,6 +21,7 @@ export const en = {
   token: {
     yours: 'Your token',
     live: 'Live',
+    savedCopy: 'Saved copy',
     peopleAhead: (count: number): string =>
       count === 1 ? 'person before you' : 'people before you',
     minutes: 'min to go',
@@ -38,6 +39,21 @@ export const en = {
     directions: 'Directions to clinic',
     expectedAt: 'Expected at',
     cancel: 'Cancel my token',
+  },
+
+  alerts: {
+    label: 'Notifications',
+    off: 'Get a notification when it is time.',
+    turnOn: 'Turn on',
+    on: 'We will notify you on this phone.',
+    failed: 'Notifications could not be turned on. Keep this page open and it will ring.',
+    blocked: 'Notifications are blocked for this site. Keep this page open and it will ring.',
+    unavailable: 'Keep this page open. It rings when it is your turn.',
+    needsHomeScreen:
+      'To get a notification, tap Share, then "Add to Home Screen", and open Waitroam from there.',
+    install: 'Add to home screen',
+    welcomeTitle: 'You are in the queue',
+    welcomeText: (code: string) => `Token ${code}. We will alert you when it is close.`,
   },
 
   cancel: {
