@@ -34,5 +34,6 @@ async function start() {
 
 start().catch((error: unknown) => {
   logger.fatal(error, 'Server could not start');
-  process.exitCode = 1;
+  // An open database connection would keep a server running that answers nobody.
+  process.exit(1);
 });

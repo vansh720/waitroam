@@ -168,7 +168,7 @@ describe('a patient with notifications on', () => {
 describe('signing up', () => {
   it('gives the browser the key', async () => {
     const { body } = await request(app).get('/api/patient/push-key').expect(200);
-    expect(body).toEqual({ key: 'public-key-for-tests' });
+    expect(body).toEqual({ key: process.env.VAPID_PUBLIC_KEY });
   });
 
   it('sends only to real push services', async () => {
