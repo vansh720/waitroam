@@ -1,3 +1,5 @@
+import type { Express } from 'express';
+import request from 'supertest';
 import { hashPassword } from '../../src/modules/auth/auth.service.js';
 import { ClinicModel } from '../../src/modules/clinics/clinic.model.js';
 import { DoctorModel } from '../../src/modules/doctors/doctor.model.js';
@@ -33,4 +35,11 @@ export async function createClinic(slug: string) {
   });
 
   return { clinic, doctor, reception, doctorStaff };
+}
+
+/** A browser that stays signed in. */
+export async function signedIn(app: Express, email: string) {
+  const agent = request.agent(app);
+  await agent.post('/api/auth/login').send({ email, password: PASSWORD }).expect(200);
+  return agent;
 }

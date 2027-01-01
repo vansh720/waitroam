@@ -1,0 +1,131 @@
+import request from 'supertest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createApp } from '../src/app.js';
+import { removeOldPatientDetails } from '../src/modules/queue/cleanup.js';
+import { TokenModel } from '../src/modules/queue/token.model.js';
+import { useTestDb } from './helpers/db.js';
+import { createClinic, signedIn } from './helpers/factory.js';
+
+useTestDb();
+
+const app = createApp();
+let desk: Awaited<ReturnType<typeof signedIn>>;
+const doctorIds: Record<string, string> = {};
+
+beforeAll(async () => {
+  for (const slug of ['north', 'south', 'east', 'west']) {
+    doctorIds[slug] = (await createClinic(slug)).doctor._id.toString();
+  }
+  desk = await signedIn(app, 'desk@north.example');
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const join = (slug: string, name: string, phone: string) =>
+  request(app)
+    .post(`/api/patient/clinics/${slug}/tokens`)
+    .send({ doctorId: doctorIds[slug], name, phone });
+const view = (publicId: string) => request(app).get(`/api/patient/tokens/${publicId}`);
+
+describe('a visit from the QR code to the room', () => {
+  it('follows the patient through the line', async () => {
+    const clinic = await request(app).get('/api/patient/clinics/north');
+    expect(clinic.body.doctors[0]).toMatchObject({ name: 'Doctor north', ahead: 0 });
+
+    const ravi = (await join('north', 'Ravi Kumar', '9876500001').expect(201)).body.publicId;
+    const meena = (await join('north', 'Meena Das', '9876500002').expect(201)).body.publicId;
+
+    const waiting = (await view(meena)).body.token;
+    expect(waiting).toMatchObject({
+      code: 'A-2',
+      status: 'waiting',
+      nowServing: null,
+      ahead: ['A-1'],
+      place: { ahead: 1, waitMinutes: 8 },
+    });
+
+    // Ravi is called, does not come, and is marked as missed.
+    const next = `/api/queues/${doctorIds.north}/next`;
+    const { serving } = (await desk.post(next).send({ current: null })).body.queue;
+    expect((await view(ravi)).body.token.status).toBe('serving');
+    expect((await view(meena)).body.token).toMatchObject({ nowServing: 'A-1', ahead: [] });
+
+    await desk.post(`/api/tokens/${serving.id}/missed`).expect(200);
+    expect((await view(ravi)).body.token).toMatchObject({ status: 'missed', place: { ahead: 1 } });
+
+    const back = await request(app).post(`/api/patient/tokens/${ravi}/rejoin`);
+    expect(back.body.token).toMatchObject({ status: 'waiting', ahead: ['A-2'] });
+
+    const cancelled = await request(app).post(`/api/patient/tokens/${ravi}/cancel`);
+    expect(cancelled.body.token).toMatchObject({ status: 'cancelled', place: null });
+  });
+
+  it("never shows another patient's details", async () => {
+    await join('south', 'Private Person', '9876511111').expect(201);
+    const mine = (await join('south', 'Me', '9876522222').expect(201)).body.publicId;
+
+    const pages = [await view(mine), await request(app).get('/api/patient/clinics/south')];
+
+    for (const page of pages) {
+      expect(JSON.stringify(page.body)).not.toMatch(/Private Person|98765|phone|patientName/);
+    }
+  });
+});
+
+describe('limits', () => {
+  it('allows three open tokens per phone, however the number is written', async () => {
+    await join('east', 'Child one', '9876533333').expect(201);
+    await join('east', 'Child two', '+91 98765 33333').expect(201);
+    await join('east', 'Parent', '098765-33333').expect(201);
+
+    const fourth = await join('east', 'One more', '9876533333');
+
+    expect(fourth.status).toBe(409);
+    expect(fourth.body.error.code).toBe('TOO_MANY_TOKENS');
+  });
+
+  it("cannot join another clinic's doctor", async () => {
+    await request(app)
+      .post('/api/patient/clinics/east/tokens')
+      .send({ doctorId: doctorIds.south, name: 'X', phone: '9876544444' })
+      .expect(404);
+  });
+
+  it('answers 404 for a link that does not exist', async () => {
+    await view('not-a-real-link').expect(404);
+    await request(app).get('/api/patient/clinics/nowhere').expect(404);
+  });
+
+  it('only lets a missed patient rejoin', async () => {
+    const id = (await join('east', 'Waiting', '9876555555')).body.publicId;
+
+    await request(app).post(`/api/patient/tokens/${id}/rejoin`).expect(409);
+  });
+});
+
+describe('the next day', () => {
+  it('starts again at one, closes old tokens and removes personal details', async () => {
+    // A past date, so the tokens from the tests above are not older than this one.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-01T18:00:00Z') });
+    const old = (await join('west', 'Kavita Joshi', '9876566666').expect(201)).body.publicId;
+
+    // 23:40 in India is still the same day.
+    expect(await removeOldPatientDetails(new Date('2026-06-01T18:10:00Z'))).toBe(0);
+
+    // 00:30 in India is the next day, while it is still 1 June in UTC.
+    vi.setSystemTime(new Date('2026-06-01T19:00:00Z'));
+    expect((await view(old)).body.token).toMatchObject({ code: 'A-1', status: 'expired' });
+    await request(app).post(`/api/patient/tokens/${old}/cancel`).expect(409);
+
+    const fresh = (await join('west', 'New patient', '9876577777').expect(201)).body.publicId;
+    expect((await view(fresh)).body.token).toMatchObject({ code: 'A-1', ahead: [] });
+
+    expect(await removeOldPatientDetails()).toBe(1);
+    const saved = await TokenModel.find({ doctor: doctorIds.west }).sort({ day: 1 }).lean();
+    expect(saved[0]).not.toHaveProperty('patientName');
+    expect(saved[0]).not.toHaveProperty('phone');
+    expect(saved[1]).toMatchObject({ patientName: 'New patient', phone: '9876577777' });
+  });
+});

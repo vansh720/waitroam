@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { model, Schema, type InferSchemaType } from 'mongoose';
+import { model, Schema, type InferSchemaType, type Types } from 'mongoose';
 
 export const TOKEN_STATUSES = ['waiting', 'serving', 'done', 'missed', 'cancelled'] as const;
 export type TokenStatus = (typeof TOKEN_STATUSES)[number];
@@ -29,6 +29,9 @@ const tokenSchema = new Schema(
     patientName: { type: String, trim: true, maxlength: 80 },
     phone: { type: String, trim: true, maxlength: 20 },
     calledAt: Date,
+    lastCalledAt: Date,
+    callCount: { type: Number, required: true, default: 0 },
+    /** When the visit ended, or when the patient was marked as missed. */
     finishedAt: Date,
   },
   { timestamps: true },
@@ -37,8 +40,14 @@ const tokenSchema = new Schema(
 // A number is given out once per doctor per day, even if two people ask at the same moment.
 tokenSchema.index({ doctor: 1, day: 1, number: 1 }, { unique: true });
 
-// Reads the line in order: priority first, then place.
-tokenSchema.index({ doctor: 1, day: 1, status: 1, priority: -1, order: 1 });
+/** The order of the line: priority first, then place. The number settles a tie. */
+export const LINE_ORDER = { priority: -1, order: 1, number: 1 } as const;
+
+// Finds the next patient without sorting the whole day.
+tokenSchema.index({ doctor: 1, day: 1, status: 1, ...LINE_ORDER });
+
+// Loads a clinic's day.
+tokenSchema.index({ clinic: 1, day: 1 });
 
 // A doctor sees one patient at a time.
 tokenSchema.index(
@@ -46,5 +55,5 @@ tokenSchema.index(
   { unique: true, partialFilterExpression: { status: 'serving' }, name: 'one_serving_per_doctor' },
 );
 
-export type Token = InferSchemaType<typeof tokenSchema>;
+export type Token = InferSchemaType<typeof tokenSchema> & { _id: Types.ObjectId };
 export const TokenModel = model('Token', tokenSchema);

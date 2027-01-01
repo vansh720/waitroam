@@ -8,7 +8,7 @@ export type Staff = {
   email: string;
   role: 'admin' | 'reception' | 'doctor';
   doctorId: string | null;
-  clinic: { id: string; name: string; slug: string };
+  clinic: { id: string; name: string; slug: string; timezone: string };
 };
 
 type StaffResponse = { staff: Staff };

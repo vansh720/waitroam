@@ -16,7 +16,7 @@ export type SessionStaff = {
   email: string;
   role: StaffRole;
   doctorId: string | null;
-  clinic: { id: string; name: string; slug: string };
+  clinic: { id: string; name: string; slug: string; timezone: string };
 };
 
 export function hashPassword(password: string) {
@@ -72,6 +72,7 @@ export async function findSessionStaff(staffId: string): Promise<SessionStaff | 
       id: staff.clinic._id.toString(),
       name: staff.clinic.name,
       slug: staff.clinic.slug,
+      timezone: staff.clinic.timezone,
     },
   };
 }

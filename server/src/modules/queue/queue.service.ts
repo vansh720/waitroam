@@ -1,0 +1,130 @@
+/**
+ * Every change to a line. Each change names the status it expects, so when two people act at the
+ * same moment one of them wins and the other is told that the queue has changed.
+ */
+import { mongo, type Types } from 'mongoose';
+import { AppError } from '../../lib/app-error.js';
+import { dayIn } from '../../lib/time.js';
+import type { Clinic } from '../clinics/clinic.model.js';
+import type { Doctor } from '../doctors/doctor.model.js';
+import { takeNumber } from './queue-day.model.js';
+import { buildQueue, returningPlace } from './queue.js';
+import { LINE_ORDER, TokenModel, type Token, type TokenSource } from './token.model.js';
+
+/** One doctor's line on one day. */
+export type Line = {
+  doctor: Doctor & { _id: Types.ObjectId };
+  day: string;
+};
+
+const MAX_TOKENS_PER_PHONE = 3;
+
+const queueChanged = () =>
+  new AppError(409, 'QUEUE_CHANGED', 'The queue has just changed. Please check it and try again.');
+
+export function lineToday(doctor: Line['doctor'], clinic: Pick<Clinic, 'timezone'>): Line {
+  return { doctor, day: dayIn(clinic.timezone) };
+}
+
+export async function loadQueue({ doctor, day }: Line, now = new Date()) {
+  const tokens = await TokenModel.find({ doctor: doctor._id, day }).lean<Token[]>();
+  return buildQueue(tokens, doctor.minutesPerPatient, now);
+}
+
+type NewToken = { name: string; phone?: string; priority?: boolean; source: TokenSource };
+
+export async function addToken({ doctor, day }: Line, input: NewToken) {
+  const number = await takeNumber(doctor._id, day);
+
+  return TokenModel.create({
+    clinic: doctor.clinic,
+    doctor: doctor._id,
+    day,
+    number,
+    order: number,
+    patientName: input.name,
+    phone: input.phone,
+    priority: input.priority ?? false,
+    source: input.source,
+  });
+}
+
+/** Stops one phone from filling the line. A parent can still bring two children. */
+export async function checkPhoneLimit({ doctor, day }: Line, phone: string) {
+  const active = await TokenModel.countDocuments({
+    clinic: doctor.clinic,
+    day,
+    phone,
+    status: { $in: ['waiting', 'serving'] },
+  });
+  if (active >= MAX_TOKENS_PER_PHONE) {
+    throw new AppError(
+      409,
+      'TOO_MANY_TOKENS',
+      'This number already has three tokens today. Please ask at the desk.',
+    );
+  }
+}
+
+/**
+ * Ends the current visit and calls the next patient. These are two steps, not a transaction:
+ * if the server stops in between, nobody is inside and pressing "Next" again continues the line.
+ */
+export async function callNext({ doctor, day }: Line, current: Types.ObjectId | null) {
+  const line = { doctor: doctor._id, day };
+  const now = new Date();
+
+  if (current) {
+    const finished = await TokenModel.updateOne(
+      { ...line, _id: current, status: 'serving' },
+      { status: 'done', finishedAt: now },
+    );
+    if (finished.modifiedCount === 0) throw queueChanged();
+  }
+
+  try {
+    await TokenModel.findOneAndUpdate(
+      { ...line, status: 'waiting' },
+      { status: 'serving', calledAt: now, lastCalledAt: now, callCount: 1 },
+      { sort: LINE_ORDER },
+    );
+  } catch (error) {
+    // The index that allows one patient inside refused a second one.
+    if (error instanceof mongo.MongoServerError && error.code === 11000) throw queueChanged();
+    throw error;
+  }
+}
+
+export async function callAgain(token: Token) {
+  await change(token, 'serving', { $set: { lastCalledAt: new Date() }, $inc: { callCount: 1 } });
+}
+
+export async function markMissed(token: Token) {
+  await change(token, 'serving', { $set: { status: 'missed', finishedAt: new Date() } });
+}
+
+export async function cancel(token: Token) {
+  await change(token, 'waiting', { $set: { status: 'cancelled', finishedAt: new Date() } });
+}
+
+export async function setPriority(token: Token, priority: boolean) {
+  await change(token, 'waiting', { $set: { priority } });
+}
+
+/** Puts a patient who missed their turn back in line, near the front. */
+export async function putBack(token: Token) {
+  const tokens = await TokenModel.find({ doctor: token.doctor, day: token.day }).lean<Token[]>();
+  const { waiting } = buildQueue(tokens, 1, new Date());
+  const lastNumber = Math.max(...tokens.map(({ number }) => number));
+  const { order } = returningPlace(waiting, lastNumber);
+
+  await change(token, 'missed', {
+    $set: { status: 'waiting', order, priority: false, callCount: 0 },
+    $unset: { calledAt: 1, lastCalledAt: 1, finishedAt: 1 },
+  });
+}
+
+async function change(token: Token, from: Token['status'], update: mongo.UpdateFilter<Token>) {
+  const result = await TokenModel.updateOne({ _id: token._id, status: from }, update);
+  if (result.modifiedCount === 0) throw queueChanged();
+}

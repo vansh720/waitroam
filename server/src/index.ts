@@ -3,10 +3,13 @@ import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
+import { startCleanup } from './modules/queue/cleanup.js';
 
 async function start() {
   await connectDb();
   logger.info('Database connected');
+
+  startCleanup();
 
   const server = createServer(createApp());
   server.listen(env.PORT, () => logger.info(`Server running on http://localhost:${env.PORT}`));

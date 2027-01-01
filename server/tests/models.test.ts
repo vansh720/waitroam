@@ -2,7 +2,7 @@ import type { Types } from 'mongoose';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DoctorModel } from '../src/modules/doctors/doctor.model.js';
 import { StaffModel } from '../src/modules/staff/staff.model.js';
-import { TokenModel, type TokenSource } from '../src/modules/tokens/token.model.js';
+import { TokenModel, type TokenSource } from '../src/modules/queue/token.model.js';
 import { useTestDb } from './helpers/db.js';
 import { createClinic } from './helpers/factory.js';
 
