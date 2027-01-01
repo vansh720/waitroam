@@ -10,6 +10,9 @@ const steps = [
   { label: 'Wait', token: 'A-22', className: 'bg-paper text-paper-ink' },
 ];
 
+const action =
+  'inline-flex min-h-12 items-center gap-2.5 rounded-xl px-5 pt-0.5 text-lg font-semibold focus-visible:outline-white';
+
 export function HomePage() {
   const install = useInstall();
 
@@ -32,16 +35,21 @@ export function HomePage() {
         <p className="mt-5 max-w-lg text-lg sm:text-xl">
           Scan the code at your clinic, take a token, and wait wherever you like.
         </p>
-        {install && (
-          <button
-            type="button"
-            onClick={install}
-            className="mt-6 inline-flex min-h-12 cursor-pointer items-center gap-2.5 self-start rounded-xl bg-white px-5 pt-0.5 text-lg font-semibold text-[#10183a] focus-visible:outline-white"
-          >
-            <Download className="size-5" aria-hidden="true" />
-            Install the app
-          </button>
-        )}
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link to="/start" className={`${action} bg-white text-[#10183a]`}>
+            Set up your clinic
+          </Link>
+          {install && (
+            <button
+              type="button"
+              onClick={install}
+              className={`${action} cursor-pointer border-[1.5px] border-white/60`}
+            >
+              <Download className="size-5" aria-hidden="true" />
+              Install the app
+            </button>
+          )}
+        </div>
 
         <ul className="mt-auto grid grid-cols-3 gap-3 pt-14 sm:gap-4">
           {steps.map((step) => (

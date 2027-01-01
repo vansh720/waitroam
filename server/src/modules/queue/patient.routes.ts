@@ -1,10 +1,11 @@
 /** Open to everyone. A patient's private link is the only key to their token. */
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { AppError } from '../../lib/app-error.js';
+import { limitRequests } from '../../lib/limit.js';
 import { dayIn } from '../../lib/time.js';
 import { validate } from '../../lib/validate.js';
 import { ClinicModel } from '../clinics/clinic.model.js';
+import { clinicView } from '../clinics/clinic.view.js';
 import { DoctorModel } from '../doctors/doctor.model.js';
 import { pushPhoneSchema } from '../push/push.schema.js';
 import { addPhone, pushKey } from '../push/push.service.js';
@@ -18,17 +19,14 @@ import {
   putBack,
   type Line,
 } from './queue.service.js';
-import { boardRoomView, clinicView, joinOptionView, patientTokenView } from './queue.views.js';
+import { boardRoomView, joinOptionView, patientTokenView } from './queue.views.js';
 import { TokenModel, type Token } from './token.model.js';
 
 /** High enough for a full waiting room that shares one Wi-Fi address. */
-const joinLimiter = rateLimit({
-  windowMs: 10 * 60 * 1000,
+const joinLimiter = limitRequests({
+  minutes: 10,
   limit: 40,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  handler: (_req, _res, next) =>
-    next(new AppError(429, 'TOO_MANY_TRIES', 'Too many tokens from here. Please ask at the desk.')),
+  message: 'Too many tokens from here. Please ask at the desk.',
 });
 
 const tokenExpired = () => new AppError(409, 'TOKEN_EXPIRED', 'This token is from another day.');

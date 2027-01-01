@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { Button } from '@/components/Button';
+import { LoadState } from '@/components/LoadState';
 import { OfflineNotice } from '@/components/OfflineNotice';
-import { errorMessage } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import { staleSince } from '@/lib/query-client';
 import { useQueues, type Queue } from './queues';
@@ -16,20 +15,7 @@ type LiveQueuesProps = {
 export function LiveQueues({ clinic, children }: LiveQueuesProps) {
   const query = useQueues(clinic.id);
 
-  if (!query.data) {
-    return query.isError ? (
-      <div role="alert" className="pt-8 text-lg">
-        <p className="mb-4">{errorMessage(query.error)}</p>
-        <Button onClick={() => void query.refetch()} busy={query.isFetching}>
-          Try again
-        </Button>
-      </div>
-    ) : (
-      <p role="status" className="pt-8 text-lg text-mute">
-        Loading the queue
-      </p>
-    );
-  }
+  if (!query.data) return <LoadState query={query} text="Loading the queue" />;
 
   const lostAt = staleSince(query);
   return (

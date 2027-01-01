@@ -1,12 +1,7 @@
-import { Types } from 'mongoose';
 import { z } from 'zod';
+import { objectId, text } from '../../lib/fields.js';
 
-export const objectId = z
-  .string()
-  .refine((value) => /^[a-f\d]{24}$/i.test(value), 'This id is not valid')
-  .transform((value) => new Types.ObjectId(value));
-
-const name = z.string().trim().min(1, 'Enter a name').max(80, 'Use a shorter name');
+const name = text('Enter a name', 80);
 
 /** Accepts +91 98765 43210, 098765-43210 and 9876543210, and keeps the last ten digits. */
 const phone = z

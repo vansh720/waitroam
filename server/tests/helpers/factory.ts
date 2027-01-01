@@ -8,7 +8,7 @@ import { StaffModel } from '../../src/modules/staff/staff.model.js';
 export const PASSWORD = 'correct-password';
 const passwordHash = hashPassword(PASSWORD);
 
-/** A clinic with one doctor, a receptionist and a login for the doctor. */
+/** A clinic with one doctor, a receptionist, an admin and a login for the doctor. */
 export async function createClinic(slug: string) {
   const clinic = await ClinicModel.create({ name: `Clinic ${slug}`, slug });
   const doctor = await DoctorModel.create({
@@ -26,6 +26,12 @@ export async function createClinic(slug: string) {
     email: `desk@${slug}.example`,
     role: 'reception',
   });
+  const admin = await StaffModel.create({
+    ...base,
+    name: 'Admin',
+    email: `admin@${slug}.example`,
+    role: 'admin',
+  });
   const doctorStaff = await StaffModel.create({
     ...base,
     name: 'Doctor',
@@ -34,7 +40,7 @@ export async function createClinic(slug: string) {
     doctor: doctor._id,
   });
 
-  return { clinic, doctor, reception, doctorStaff };
+  return { clinic, doctor, reception, admin, doctorStaff };
 }
 
 /** A browser that stays signed in. */

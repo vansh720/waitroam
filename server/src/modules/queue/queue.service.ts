@@ -3,8 +3,9 @@
  * same moment one of them wins and the other is told that the queue has changed. Every change is
  * also announced, for the open screens and the phones.
  */
-import { mongo, type Types } from 'mongoose';
+import type { mongo, Types } from 'mongoose';
 import { AppError } from '../../lib/app-error.js';
+import { isDuplicate } from '../../lib/duplicate.js';
 import { addMinutes, dayIn } from '../../lib/time.js';
 import type { Clinic } from '../clinics/clinic.model.js';
 import type { Doctor } from '../doctors/doctor.model.js';
@@ -56,6 +57,12 @@ export async function addToken({ doctor, day }: Line, input: NewToken) {
   return token;
 }
 
+/** Someone is in line or inside. */
+export async function hasPatients({ doctor, day }: Line) {
+  const status = { $in: ['waiting', 'serving'] as const };
+  return Boolean(await TokenModel.exists({ doctor: doctor._id, day, status }));
+}
+
 /** Stops one phone from filling the line. A parent can still bring two children. */
 export async function checkPhoneLimit({ doctor, day }: Line, phone: string) {
   const active = await TokenModel.countDocuments({
@@ -92,7 +99,7 @@ export async function callNext({ doctor, day }: Line, current: Types.ObjectId | 
     );
   } catch (error) {
     // The index that allows one patient inside refused a second one.
-    if (error instanceof mongo.MongoServerError && error.code === 11000) throw queueChanged();
+    if (isDuplicate(error)) throw queueChanged();
     throw error;
   }
   await endBreak(doctor._id, day);

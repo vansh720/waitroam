@@ -1,14 +1,14 @@
-import { LogOut } from 'lucide-react';
-import { Navigate, Outlet, useOutletContext } from 'react-router';
+import { Link, Navigate, Outlet, useOutletContext } from 'react-router';
 import { Button } from '@/components/Button';
 import { Logo } from '@/components/Logo';
 import { PageMessage } from '@/components/PageMessage';
-import { useLogout, useSession, type Staff } from '@/features/auth/session';
+import { Account } from '@/features/auth/Account';
+import { useSession, type Staff } from '@/features/auth/session';
+import { StaffNav } from './StaffNav';
 
 /** Wraps every staff page: only signed-in people get through. */
 export function StaffLayout() {
   const session = useSession();
-  const logout = useLogout();
 
   if (session.isPending && session.fetchStatus !== 'paused') {
     return (
@@ -35,18 +35,18 @@ export function StaffLayout() {
 
   return (
     <div className="min-h-dvh">
-      <header className="flex items-center justify-between gap-4 px-4 py-4 sm:px-8">
-        <Logo className="text-wait" />
-        <div className="flex items-center gap-4">
-          <div className="hidden text-right leading-tight sm:block">
-            <p className="font-semibold">{session.data.name}</p>
-            <p className="text-mute">{session.data.clinic.name}</p>
-          </div>
-          <Button variant="outline" onClick={() => logout.mutate()} busy={logout.isPending}>
-            <LogOut className="size-5" aria-hidden="true" />
-            Sign out
-          </Button>
+      <header className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
+        <Link to="/staff" className="justify-self-start rounded-lg">
+          <Logo className="text-wait" />
+        </Link>
+        <div className="justify-self-end lg:col-start-3">
+          <Account staff={session.data} />
         </div>
+        {session.data.role !== 'doctor' && (
+          <div className="col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+            <StaffNav isAdmin={session.data.role === 'admin'} />
+          </div>
+        )}
       </header>
       <Outlet context={session.data} />
     </div>

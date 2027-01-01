@@ -20,6 +20,11 @@
   --soon-ink: #6a4a00;
   --danger: #c9252f;
   --danger-soft: #fde5e6;
+  /* From a short to a long wait, with the text colour that stays readable on each. */
+  --heat-low: #dfe4ff;
+  --heat-high: #2031c4;
+  --heat-low-ink: #040817;
+  --heat-high-ink: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,6 +43,10 @@
     --soon-ink: #ffd566;
     --danger: #ff8b90;
     --danger-soft: #431c28;
+    --heat-low: #222b5e;
+    --heat-high: #a3b0ff;
+    --heat-low-ink: #ffffff;
+    --heat-high-ink: #050812;
   }
 }
 
@@ -140,12 +149,15 @@
   }
 }
 
-/* While a token slip is open, only the slip goes to the printer. Made for 80 mm receipt paper. */
+/*
+ * Only the slip or the poster goes to the printer. The slip is made for 80 mm receipt paper,
+ * and the poster brings its own page size.
+ */
 @media print {
   @page {
     margin: 4mm;
   }
-  body:has(> [data-print-slip]) #root {
+  body:has(> [data-print]) #root {
     display: none;
   }
 }

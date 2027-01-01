@@ -27,7 +27,7 @@ git clone https://github.com/vansh720/waitroam.git
 cd waitroam
 npm install
 cp server/.env.example server/.env   # then fill in JWT_SECRET, the file shows how
-npm run seed                         # adds a demo clinic
+npm run seed                         # adds a demo clinic with six weeks of made-up visits
 npm run dev
 ```
 
@@ -38,6 +38,9 @@ in as reception in another window and call them.
 
 The waiting room TV is at http://localhost:5173/tv/aarogya-clinic. It needs no sign in, because it
 shows token codes and no names.
+
+Sign in as the admin to see the analytics, the QR poster and the settings. To start with a clinic of
+your own, open http://localhost:5173/start.
 
 ### Try the installed app
 
@@ -132,6 +135,31 @@ The server keeps the connections in memory, so it runs as one instance. Running 
   name. It is encrypted for that one phone. The phone's address is removed after a day, never
   logged, and accepted only if it belongs to a known push service.
 
+## What the clinic learns
+
+- **When people wait, in one sentence.** The analytics page names the weekday and hour with the
+  longest wait and the hours when one more doctor would help the most. Below it are the wait for
+  each hour, the last six weeks, the patients seen each day and the minutes each doctor needs.
+- **A few visits are not a pattern.** An hour needs at least three patients before the page
+  calls it the longest wait.
+- **The clinic's own clock.** Days and hours follow the time zone of the clinic, not of the server.
+- **Counted in the database.** MongoDB adds the visits up, so the server never loads a month of
+  tokens. Only the CSV file has one row for each visit, and it has no names or phone numbers.
+
+## How a clinic is set up
+
+- **One form.** The clinic, its first doctor and the admin's login. If one of them is refused, nothing
+  is left behind. The next page is the poster for the entrance, as an A4 sheet in full colour or with less ink.
+- **A link that never changes.** It is made from the clinic's first name. Changing the name later
+  does not break a printed poster.
+- **Doctors are turned off, not deleted.** Their past visits stay in the analytics. It is refused
+  while people are still in their line.
+- **A new password signs out every other device.** Each login has a version number, and the session
+  cookie has to match it.
+
+The app sends no emails, because it uses only free services. So an email address is not checked when
+a clinic is set up, and someone who forgets their password gets a new one from their admin.
+
 ## Structure
 
 ```
@@ -146,7 +174,7 @@ client/src
 
 server/src
   config/       environment and database
-  lib/          logger, errors
+  lib/          logger, errors, time zones, shared input rules
   middleware/   error handling
   modules/      one folder per feature (routes, service, model)
   scripts/      demo data

@@ -37,6 +37,29 @@ export function useLogin() {
   });
 }
 
+type NewClinic = {
+  clinic: { name: string; address: string; timezone: string };
+  doctor: { name: string; speciality: string; room: string; minutesPerPatient: number };
+  admin: { name: string; email: string; password: string };
+};
+
+/** Creates a clinic and signs its admin in. */
+export function useSetUpClinic() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NewClinic) =>
+      api<StaffResponse>('/clinics', { method: 'POST', body: JSON.stringify(input) }),
+    onSuccess: ({ staff }) => queryClient.setQueryData(SESSION_KEY, staff),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: { current: string; next: string }) =>
+      api<StaffResponse>('/auth/password', { method: 'PUT', body: JSON.stringify(input) }),
+  });
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({

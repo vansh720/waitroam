@@ -10,6 +10,10 @@ const variants = {
     'border-now-deep text-now-deep hover:bg-now-deep/10 focus-visible:outline-now-deep border-[1.5px]',
 };
 
+/** For links that look like a button. */
+export const buttonStyle = (variant: keyof typeof variants = 'primary') =>
+  `inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-xl px-5 pt-0.5 text-lg font-semibold whitespace-nowrap transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:shrink-0 ${variants[variant]}`;
+
 type ButtonProps = ComponentProps<'button'> & {
   variant?: keyof typeof variants;
   /** Shows that work is in progress and blocks a second click. */
@@ -29,7 +33,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       aria-busy={busy}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-xl px-5 pt-0.5 text-lg font-semibold whitespace-nowrap transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:shrink-0 ${variants[variant]} ${className}`}
+      className={`${buttonStyle(variant)} ${className}`}
       {...props}
     />
   );

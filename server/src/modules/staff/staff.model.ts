@@ -20,6 +20,8 @@ const staffSchema = new Schema(
       },
     },
     isActive: { type: Boolean, required: true, default: true },
+    /** Goes up with every new password, which ends the sessions that were started before. */
+    sessionVersion: { type: Number, required: true, default: 0 },
   },
   { timestamps: true },
 );

@@ -1,15 +1,14 @@
 import type { Request, RequestHandler } from 'express';
 import { AppError } from '../../lib/app-error.js';
 import type { StaffRole } from '../staff/staff.model.js';
+import { SESSION_COOKIE } from './auth.cookie.js';
 import { findSessionStaff, readSessionToken } from './auth.service.js';
-
-export const SESSION_COOKIE = 'waitroam_session';
 
 const notSignedIn = () => new AppError(401, 'NOT_SIGNED_IN', 'Please sign in to continue.');
 
 export const requireAuth: RequestHandler = async (req, _res, next) => {
-  const staffId = readSessionToken(req.cookies[SESSION_COOKIE]);
-  const staff = staffId && (await findSessionStaff(staffId));
+  const session = readSessionToken(req.cookies[SESSION_COOKIE]);
+  const staff = session && (await findSessionStaff(session));
   if (!staff) throw notSignedIn();
 
   req.staff = staff;

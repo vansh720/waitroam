@@ -37,7 +37,9 @@ export function QueuePage() {
             </div>
 
             {queues.length === 0 ? (
-              <p className="mt-5 text-lg text-mute">No doctors have been added yet.</p>
+              <p className="mt-5 text-lg text-mute">
+                No doctor is taking patients. An admin can change that in Settings.
+              </p>
             ) : (
               <>
                 <a

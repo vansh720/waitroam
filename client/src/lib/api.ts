@@ -47,3 +47,10 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
   return body as T;
 }
+
+/** Splits an error into the texts for single fields and one for the whole form. */
+export function formErrors(error: Error | null) {
+  const fields: Record<string, string> = error instanceof ApiError ? error.fields : {};
+  const hasFields = Object.keys(fields).length > 0;
+  return { fields, message: error && !hasFields ? errorMessage(error) : null };
+}

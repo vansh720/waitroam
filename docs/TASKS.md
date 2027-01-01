@@ -14,6 +14,7 @@ Each task is built, tested and pushed on its own.
       moves every wait time
 - [x] **7. Live updates**: Socket.IO on every screen, waiting room TV with a sound on each call
 - [x] **8. PWA**: install, offline token, push notifications, sound and vibration on your turn
-- [ ] **9. Clinic tools**: analytics, QR poster, settings, set up a new clinic
+- [x] **9. Clinic tools**: analytics with a CSV file, QR poster, settings for the clinic, doctors
+      and team, change a password, set up a new clinic
 - [ ] **10. Release**: GitHub Actions, deploy on free hosting,
       real visitor address behind the host's proxy for the rate limits

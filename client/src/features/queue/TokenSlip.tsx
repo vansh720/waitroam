@@ -60,7 +60,7 @@ export function TokenSlip({ token, doctor, clinic, onClose }: TokenSlipProps) {
       {/* Outside the app, so the print styles can hide everything else. */}
       {createPortal(
         <div
-          data-print-slip
+          data-print
           aria-hidden="true"
           className="hidden w-full max-w-[72mm] bg-white text-center leading-snug text-black print:block"
         >

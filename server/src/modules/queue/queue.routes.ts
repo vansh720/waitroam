@@ -1,16 +1,11 @@
 import { Router, type Request } from 'express';
 import type { Types } from 'mongoose';
 import { AppError } from '../../lib/app-error.js';
+import { objectId } from '../../lib/fields.js';
 import { validate } from '../../lib/validate.js';
 import { currentStaff, requireAuth, requireRole } from '../auth/auth.middleware.js';
 import { DoctorModel } from '../doctors/doctor.model.js';
-import {
-  addTokenSchema,
-  breakSchema,
-  callNextSchema,
-  objectId,
-  prioritySchema,
-} from './queue.schema.js';
+import { addTokenSchema, breakSchema, callNextSchema, prioritySchema } from './queue.schema.js';
 import {
   addToken,
   callAgain,

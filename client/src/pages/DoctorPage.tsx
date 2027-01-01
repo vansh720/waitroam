@@ -19,7 +19,7 @@ export function DoctorPage() {
             <DoctorQueue queue={queue} asOf={asOf} timezone={clinic.timezone} />
           ) : (
             <p className="pt-8 text-lg">
-              This account is not linked to a doctor yet. Please ask the clinic's admin.
+              You are not taking patients right now. An admin can change that in Settings.
             </p>
           )
         }

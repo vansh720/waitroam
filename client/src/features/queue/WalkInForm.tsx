@@ -2,8 +2,9 @@ import { Ticket } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/Button';
 import { ErrorNote } from '@/components/ErrorNote';
+import { Switch } from '@/components/Switch';
 import { TextField } from '@/components/TextField';
-import { ApiError, errorMessage } from '@/lib/api';
+import { formErrors } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import { useAddToken, type Doctor, type Queue, type WaitingToken } from './queues';
 
@@ -50,8 +51,7 @@ export function WalkInForm({ queues, timezone, onAdded }: WalkInFormProps) {
     );
   }
 
-  const fields = add.error instanceof ApiError ? add.error.fields : {};
-  const hasFieldErrors = Object.keys(fields).length > 0;
+  const { fields, message } = formErrors(add.error);
 
   return (
     <form
@@ -104,21 +104,14 @@ export function WalkInForm({ queues, timezone, onAdded }: WalkInFormProps) {
         </div>
       </fieldset>
 
-      <label className="flex cursor-pointer items-center justify-between gap-4">
-        <span className="leading-snug">
-          <span className="block font-semibold">Priority</span>
-          <span className="text-mute">Emergency, elderly, pregnant</span>
-        </span>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={priority}
-          onChange={(event) => setPriority(event.target.checked)}
-          className="relative h-7.5 w-12.5 shrink-0 cursor-pointer appearance-none rounded-full bg-mute/40 transition-colors before:absolute before:top-0.75 before:left-0.75 before:size-6 before:rounded-full before:bg-white before:transition-transform checked:bg-wait checked:before:translate-x-5"
-        />
-      </label>
+      <Switch
+        label="Priority"
+        hint="Emergency, elderly, pregnant"
+        checked={priority}
+        onChange={setPriority}
+      />
 
-      {add.isError && !hasFieldErrors && <ErrorNote>{errorMessage(add.error)}</ErrorNote>}
+      {message && <ErrorNote>{message}</ErrorNote>}
 
       <Button type="submit" busy={add.isPending} className="min-h-14">
         <Ticket className="size-5" aria-hidden="true" />

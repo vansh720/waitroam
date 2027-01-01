@@ -1,17 +1,16 @@
-import { Eye, EyeOff } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Button } from '@/components/Button';
 import { ErrorNote } from '@/components/ErrorNote';
 import { Logo } from '@/components/Logo';
+import { PasswordField } from '@/components/PasswordField';
 import { TextField } from '@/components/TextField';
 import { useLogin, useSession } from '@/features/auth/session';
-import { ApiError, errorMessage } from '@/lib/api';
+import { formErrors } from '@/lib/api';
 
 export function LoginPage() {
   const session = useSession();
   const login = useLogin();
-  const [showPassword, setShowPassword] = useState(false);
 
   if (session.data) return <Navigate to="/staff" replace />;
 
@@ -21,8 +20,7 @@ export function LoginPage() {
     login.mutate({ email: String(form.get('email')), password: String(form.get('password')) });
   }
 
-  const fields = login.error instanceof ApiError ? login.error.fields : {};
-  const hasFieldErrors = Object.keys(fields).length > 0;
+  const { fields, message } = formErrors(login.error);
 
   return (
     <main className="grid min-h-dvh grid-rows-[auto_1fr] gap-4 p-4 sm:p-6 lg:grid-cols-[1.25fr_1fr] lg:grid-rows-1">
@@ -53,30 +51,26 @@ export function LoginPage() {
             error={fields.email}
             required
           />
-          <TextField
+          <PasswordField
             label="Password"
             name="password"
-            type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
             error={fields.password}
             required
-            action={
-              <button
-                type="button"
-                onClick={() => setShowPassword((shown) => !shown)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="grid size-11 cursor-pointer place-items-center rounded-lg text-mute hover:text-ink"
-              >
-                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-              </button>
-            }
           />
 
-          {login.isError && !hasFieldErrors && <ErrorNote>{errorMessage(login.error)}</ErrorNote>}
+          {message && <ErrorNote>{message}</ErrorNote>}
 
           <Button type="submit" busy={login.isPending} className="min-h-14">
             {login.isPending ? 'Signing in' : 'Sign in'}
           </Button>
+
+          <p className="text-lg text-mute">
+            New here?{' '}
+            <Link to="/start" className="font-semibold text-wait-ink underline underline-offset-4">
+              Set up your clinic
+            </Link>
+          </p>
         </form>
       </section>
     </main>

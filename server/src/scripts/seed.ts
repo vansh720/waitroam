@@ -6,6 +6,7 @@ import { hashPassword } from '../modules/auth/auth.service.js';
 import { ClinicModel } from '../modules/clinics/clinic.model.js';
 import { DoctorModel } from '../modules/doctors/doctor.model.js';
 import { StaffModel, type StaffRole } from '../modules/staff/staff.model.js';
+import { addDemoHistory } from './demo-history.js';
 
 const upsert = { upsert: true, returnDocument: 'after', runValidators: true } as const;
 
@@ -53,6 +54,7 @@ async function seed() {
   await saveStaff('admin@aarogya.example', 'Anita Kapoor', 'admin');
   await saveStaff('desk@aarogya.example', 'Pooja Sen', 'reception');
 
+  const saved = [];
   for (const { email, prefix, ...details } of doctors) {
     const doctor = await DoctorModel.findOneAndUpdate(
       { clinic: clinic._id, prefix },
@@ -60,7 +62,9 @@ async function seed() {
       upsert,
     );
     await saveStaff(email, details.name, 'doctor', doctor._id);
+    saved.push(doctor);
   }
+  await addDemoHistory(clinic, saved);
 
   logger.info('Demo clinic is ready. Sign in with desk@aarogya.example');
 }

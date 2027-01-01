@@ -1,19 +1,12 @@
 /** What staff and patients are allowed to see. Patients never see another patient's name. */
 import type { Types } from 'mongoose';
 import type { Clinic } from '../clinics/clinic.model.js';
+import { clinicView } from '../clinics/clinic.view.js';
 import { loadQueue, type Line } from './queue.service.js';
 import { returningPlace, type Queue } from './queue.js';
 import type { Token } from './token.model.js';
 
 export const codeOf = ({ doctor }: Line, token: Token) => `${doctor.prefix}-${token.number}`;
-
-export const clinicView = (clinic: Clinic & { _id: Types.ObjectId }) => ({
-  id: clinic._id.toString(),
-  name: clinic.name,
-  slug: clinic.slug,
-  timezone: clinic.timezone,
-  address: clinic.address ?? null,
-});
 
 const doctorView = ({ doctor }: Line) => ({
   id: doctor._id.toString(),

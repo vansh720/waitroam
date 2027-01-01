@@ -9,7 +9,7 @@ import type { Token } from './token.model.js';
 const MIN_VISITS = 3;
 const RECENT_VISITS = 10;
 /** A longer visit usually means that somebody forgot to press "Done". */
-const LONGEST_VISIT = 60;
+export const LONGEST_VISIT = 60;
 /** How many people stay ahead of a patient who missed their turn and came back. */
 const AHEAD_OF_RETURNING = 2;
 /** With this many people ahead, a patient should be walking back. */
