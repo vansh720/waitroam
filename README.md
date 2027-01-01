@@ -24,22 +24,36 @@ You need Node.js 22.12 or newer and MongoDB running on your machine.
 git clone https://github.com/vansh720/waitroam.git
 cd waitroam
 npm install
-cp server/.env.example server/.env
+cp server/.env.example server/.env   # then fill in JWT_SECRET, the file shows how
+npm run seed                         # adds a demo clinic
 npm run dev
 ```
 
 The app opens on http://localhost:5173 and the server runs on http://localhost:4000.
+
+The demo clinic has these logins. The password is `waitroam-demo` for all of them.
+
+| Email                   | Role      |
+| ----------------------- | --------- |
+| `desk@aarogya.example`  | Reception |
+| `neha@aarogya.example`  | Doctor    |
+| `imran@aarogya.example` | Doctor    |
+| `admin@aarogya.example` | Admin     |
 
 ## Commands
 
 | Command             | What it does                    |
 | ------------------- | ------------------------------- |
 | `npm run dev`       | Start the server and the client |
+| `npm run seed`      | Add or update the demo clinic   |
 | `npm test`          | Run the tests                   |
 | `npm run typecheck` | Check types in both apps        |
 | `npm run lint`      | Check code quality              |
 | `npm run format`    | Format every file               |
 | `npm run build`     | Build both apps for production  |
+
+The server tests use the local MongoDB. Each test file makes its own `waitroam_test_...` database
+and removes it afterwards.
 
 ## Structure
 
@@ -47,6 +61,7 @@ The app opens on http://localhost:5173 and the server runs on http://localhost:4
 client/src
   app/          router and app-level setup
   components/   shared UI
+  features/     data and logic per feature
   lib/          API client, query client
   pages/        one file per screen
   styles/       design tokens
@@ -56,6 +71,7 @@ server/src
   lib/          logger, errors
   middleware/   error handling
   modules/      one folder per feature (routes, service, model)
+  scripts/      demo data
   routes.ts     mounts every module under /api
 ```
 

@@ -1,22 +1,27 @@
-const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api`;
-
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
+    /** One message per invalid form field. */
+    readonly fields: Record<string, string> = {},
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-type ErrorBody = { error?: { code?: string; message?: string } };
+type ErrorBody = {
+  error?: { code?: string; message?: string; fields?: Record<string, string> };
+};
 
-/** Calls the server and returns its JSON. Throws ApiError for any non-2xx response. */
+/**
+ * Calls the server and returns its JSON. Throws ApiError for any non-2xx response.
+ * The path stays on our own address: Vite forwards /api in development and the host does it in
+ * production. That keeps the login cookie first-party, which Safari requires.
+ */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    credentials: 'include',
+  const res = await fetch(`/api${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
@@ -30,6 +35,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       res.status,
       error?.code ?? 'UNKNOWN',
       error?.message ?? 'Something went wrong. Please try again.',
+      error?.fields,
     );
   }
 

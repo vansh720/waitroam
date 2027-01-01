@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -57,6 +58,11 @@ describe('errors', () => {
     expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toContain('secret detail');
   });
+});
+
+// The other test files load every model through their helpers, which would hide a missing import.
+it('loads the models it needs without help from the tests', () => {
+  expect(mongoose.modelNames()).toEqual(expect.arrayContaining(['Clinic', 'Doctor', 'Staff']));
 });
 
 describe('CORS', () => {

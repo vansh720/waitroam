@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { ServerStatus } from '@/components/ServerStatus';
 
@@ -11,7 +12,15 @@ export function HomePage() {
   return (
     <main className="flex min-h-dvh flex-col gap-4 p-4 sm:p-6">
       <section className="flex flex-1 flex-col rounded-3xl bg-wait p-6 text-white sm:p-12">
-        <Logo />
+        <div className="flex items-center justify-between gap-4">
+          <Logo />
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 items-center rounded-xl bg-white/15 px-4 pt-0.5 font-semibold transition-colors hover:bg-white/25 focus-visible:outline-white"
+          >
+            Staff sign in
+          </Link>
+        </div>
 
         <h1 className="mt-14 max-w-3xl text-5xl leading-[0.98] font-extrabold tracking-tight text-balance sm:text-7xl lg:text-8xl">
           Nobody likes a waiting room.

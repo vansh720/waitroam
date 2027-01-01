@@ -14,7 +14,8 @@ function isClientError(error: unknown): error is Error & { status: number } {
 // Express recognises an error handler by its four arguments, so `_next` has to stay.
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof AppError) {
-    res.status(error.status).json({ error: { code: error.code, message: error.message } });
+    const { status, code, message, fields } = error;
+    res.status(status).json({ error: { code, message, fields } });
     return;
   }
 

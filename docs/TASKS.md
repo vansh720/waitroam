@@ -3,12 +3,13 @@
 Each task is built, tested and pushed on its own.
 
 - [x] **1. Project setup**: folder structure, Express server, React app, design tokens, lint and tests
-- [ ] **2. Data and staff login**: clinic, doctor, staff and token models, sign in, demo data
-- [ ] **3. Queue API**: give a token, call next, call again, missed, put back, priority, wait time
+- [x] **2. Data and staff login**: clinic, doctor, staff and token models, sign in, demo data
+- [ ] **3. Queue API**: give a token, call next, call again, missed, put back, priority, wait time,
+      remove names and phone numbers after the day ends
 - [ ] **4. Patient pages**: join from the QR code, live token, your turn, missed turn, Hindi
 - [ ] **5. Reception dashboard**: both doctor queues, add a walk-in, token slip
 - [ ] **6. Doctor screen**: current patient, call next, take a break
 - [ ] **7. Live updates**: Socket.IO on every screen, waiting room TV
 - [ ] **8. PWA**: install, offline token, push notifications
-- [ ] **9. Clinic tools**: analytics, QR poster, settings
+- [ ] **9. Clinic tools**: analytics, QR poster, settings, set up a new clinic
 - [ ] **10. Release**: GitHub Actions, deploy on free hosting

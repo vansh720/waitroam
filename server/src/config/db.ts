@@ -1,8 +1,13 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
 export async function connectDb() {
-  await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
+  if (env.DNS_SERVERS.length > 0) dns.setServers(env.DNS_SERVERS);
+  await mongoose.connect(env.MONGODB_URI, {
+    dbName: env.DB_NAME,
+    serverSelectionTimeoutMS: 8000,
+  });
 }
 
 export async function disconnectDb() {
