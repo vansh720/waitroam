@@ -1,11 +1,9 @@
-import { Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/Badge';
-import { Button } from '@/components/Button';
 import { ErrorNote } from '@/components/ErrorNote';
 import { errorMessage } from '@/lib/api';
-import { formatTime, timesText } from '@/lib/format';
 import { InRoom } from './InRoom';
+import { MissedList } from './MissedList';
 import { useQueueAction, type Queue, type WaitingToken } from './queues';
 import { TokenOptions } from './TokenOptions';
 import { TokenRow } from './TokenRow';
@@ -36,7 +34,7 @@ export function QueueCard({ queue, timezone, onShowSlip }: QueueCardProps) {
         <Badge>{waiting.length} waiting</Badge>
       </header>
 
-      <InRoom queue={queue} busy={action.isPending} onAction={action.mutate} />
+      <InRoom queue={queue} timezone={timezone} busy={action.isPending} onAction={action.mutate} />
 
       {action.isError && <ErrorNote>{errorMessage(action.error)}</ErrorNote>}
 
@@ -54,35 +52,12 @@ export function QueueCard({ queue, timezone, onShowSlip }: QueueCardProps) {
         </ol>
       )}
 
-      {missed.length > 0 && (
-        <ul aria-label="Missed their turn" className="mt-auto flex flex-col gap-2.5">
-          {missed.map((token) => (
-            <li
-              key={token.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-field py-2.5 pr-2.5 pl-4"
-            >
-              <div className="min-w-0 leading-snug">
-                <p className="truncate font-semibold">
-                  {token.code} {token.patientName}
-                </p>
-                <p className="text-mute">
-                  {token.finishedAt && `Missed at ${formatTime(token.finishedAt, timezone)}, `}
-                  called {timesText(token.callCount)}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                busy={action.isPending}
-                aria-label={`Put ${token.code} back in line`}
-                onClick={() => action.mutate({ type: 'put-back', tokenId: token.id })}
-              >
-                <Undo2 className="size-5" aria-hidden="true" />
-                Put back
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <MissedList
+        tokens={missed}
+        timezone={timezone}
+        busy={action.isPending}
+        onAction={action.mutate}
+      />
 
       {openToken && (
         <TokenOptions

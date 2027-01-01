@@ -4,7 +4,13 @@ import { AppError } from '../../lib/app-error.js';
 import { validate } from '../../lib/validate.js';
 import { currentStaff, requireAuth, requireRole } from '../auth/auth.middleware.js';
 import { DoctorModel } from '../doctors/doctor.model.js';
-import { addTokenSchema, callNextSchema, objectId, prioritySchema } from './queue.schema.js';
+import {
+  addTokenSchema,
+  breakSchema,
+  callNextSchema,
+  objectId,
+  prioritySchema,
+} from './queue.schema.js';
 import {
   addToken,
   callAgain,
@@ -14,6 +20,7 @@ import {
   markMissed,
   putBack,
   setPriority,
+  takeBreak,
   type Line,
 } from './queue.service.js';
 import { staffQueueView } from './queue.views.js';
@@ -66,6 +73,13 @@ queueRouter.post('/:doctorId/tokens', requireRole('reception'), async (req, res)
 queueRouter.post('/:doctorId/next', async (req, res) => {
   const line = await openLine(req, validate(objectId, req.params.doctorId));
   await callNext(line, validate(callNextSchema, req.body).current);
+
+  res.json({ queue: await staffQueueView(line) });
+});
+
+queueRouter.post('/:doctorId/break', async (req, res) => {
+  const line = await openLine(req, validate(objectId, req.params.doctorId));
+  await takeBreak(line, validate(breakSchema, req.body));
 
   res.json({ queue: await staffQueueView(line) });
 });

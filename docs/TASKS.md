@@ -10,7 +10,8 @@ Each task is built, tested and pushed on its own.
       missed turn, English and Hindi
 - [x] **5. Reception dashboard**: every doctor's queue, call, call again, missed, put back,
       priority, cancel, add a walk-in, token slip to print
-- [ ] **6. Doctor screen**: current patient, call next, take a break
+- [x] **6. Doctor screen**: current patient with a timer, call next, up next, take a break that
+      moves every wait time
 - [ ] **7. Live updates**: Socket.IO on every screen, waiting room TV
 - [ ] **8. PWA**: install, offline token, push notifications, sound and vibration on your turn
 - [ ] **9. Clinic tools**: analytics, QR poster, settings, set up a new clinic

@@ -103,7 +103,7 @@ describe('calling the next patient', () => {
     const first = (await next(null)).body.queue;
     expect(line([first.serving])).toEqual([1]);
     expect(line(first.waiting)).toEqual([2, 3]);
-    expect(first).toMatchObject({ minutesPerPatient: 6, called: 1, serving: { minutesInside: 0 } });
+    expect(first).toMatchObject({ minutesPerPatient: 6, called: 1, serving: { secondsInside: 0 } });
 
     const second = (await next(first.serving.id)).body.queue;
     expect(line([second.serving])).toEqual([2]);
@@ -217,5 +217,53 @@ describe('who can do what', () => {
       .post(`/api/queues/${doctorId}/next`)
       .send({ current: { $ne: null } })
       .expect(400);
+  });
+});
+
+describe('taking a break', () => {
+  const takeBreak = (body: object, agent = desk) =>
+    agent.post(`/api/queues/${doctorId}/break`).send(body);
+
+  it('ends the visit, moves every wait and lasts until the next call', async () => {
+    await addMany(2);
+    const { serving } = (await next(null)).body.queue;
+
+    const { queue } = (await takeBreak({ minutes: 30, current: serving.id }).expect(200)).body;
+    expect(queue).toMatchObject({ serving: null, seen: 1, waiting: [{ waitMinutes: 30 }] });
+    expect(new Date(queue.breakUntil).getTime()).toBeGreaterThan(Date.now() + 29 * 60_000);
+
+    const patient = await request(app).get(`/api/patient/tokens/${queue.waiting[0].publicId}`);
+    expect(patient.body.token).toMatchObject({
+      breakUntil: queue.breakUntil,
+      place: { waitMinutes: 30 },
+    });
+
+    const called = (await next(null).expect(200)).body.queue;
+    expect(called.breakUntil).toBeNull();
+    const after = (await next(called.serving.id).expect(200)).body.queue;
+    expect(after).toMatchObject({ serving: null, breakUntil: null });
+  });
+
+  it('can start before the first patient of the day', async () => {
+    const { queue } = (await takeBreak({ minutes: 10, current: null }).expect(200)).body;
+    expect(queue.newToken.waitMinutes).toBe(10);
+
+    expect((await add()).body.queue.waiting[0].code).toMatch(/-1$/);
+  });
+
+  it('is refused when somebody has just been called in', async () => {
+    await addMany(1);
+    await next(null).expect(200);
+
+    const res = await takeBreak({ minutes: 10, current: null });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('QUEUE_CHANGED');
+  });
+
+  it('needs a sensible length and the right doctor', async () => {
+    await takeBreak({ minutes: 0, current: null }).expect(400);
+    await takeBreak({ minutes: 500, current: null }).expect(400);
+    await takeBreak({ minutes: 10, current: null }, doctorLogin).expect(403);
+    await takeBreak({ minutes: 10, current: null }, outsider).expect(404);
   });
 });

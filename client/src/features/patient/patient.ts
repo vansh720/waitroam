@@ -13,6 +13,8 @@ export type OpenToken = TokenBase & {
   callCount: number;
   canDelay: boolean;
   nowServing: string | null;
+  /** When the doctor is back, or null when they are not on a break. */
+  breakUntil: string | null;
   place: Place | null;
   ahead: string[];
 };

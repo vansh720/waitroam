@@ -6,7 +6,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { JoinPage } from '@/pages/patient/JoinPage';
 import { TokenPage } from '@/pages/patient/TokenPage';
-import { QueuePage } from '@/pages/QueuePage';
+import { StaffHomePage } from '@/pages/StaffHomePage';
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
@@ -26,7 +26,7 @@ export const router = createBrowserRouter([
   {
     path: '/staff',
     element: <StaffLayout />,
-    children: [{ index: true, element: <QueuePage /> }],
+    children: [{ index: true, element: <StaffHomePage /> }],
   },
   { path: '*', element: <NotFoundPage /> },
 ]);

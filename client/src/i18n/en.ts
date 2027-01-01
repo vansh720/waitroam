@@ -29,6 +29,7 @@ export const en = {
     next: 'Next',
     you: 'You',
     more: (count: number) => `${count} more`,
+    onBreak: (doctor: string, time: string) => `${doctor} is on a break until ${time}.`,
     freeUntil: (time: string) => `You are free until about ${time}.`,
     stayNear: 'Stay close to the clinic.',
     comeBack: 'Head back to the clinic now.',

@@ -74,6 +74,23 @@ describe('wait times', () => {
     expect(buildQueue([serving], 6, now).waitFor(0).waitMinutes).toBe(1);
   });
 
+  it('adds the rest of a break while the room is empty', () => {
+    const backAt = addMinutes(now, 15);
+    const queue = buildQueue([token(1), token(2)], 6, now, backAt);
+
+    expect(queue.breakUntil).toEqual(backAt);
+    expect(queue.waitFor(1).waitMinutes).toBe(21);
+  });
+
+  it('ignores a break that is over, or that overlaps with a visit', () => {
+    expect(buildQueue([], 6, now, minutesAgo(1))).toMatchObject({ breakUntil: null });
+
+    const serving = token(1, { status: 'serving', calledAt: now });
+    const queue = buildQueue([serving], 6, now, addMinutes(now, 30));
+    expect(queue.breakUntil).toBeNull();
+    expect(queue.waitFor(0).waitMinutes).toBe(6);
+  });
+
   it("uses the doctor's usual time until there are three visits", () => {
     const two = [visit(1, 50, 12), visit(2, 30, 12)];
 

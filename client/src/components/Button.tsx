@@ -29,7 +29,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       aria-busy={busy}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-xl px-5 pt-0.5 text-lg font-semibold whitespace-nowrap transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-xl px-5 pt-0.5 text-lg font-semibold whitespace-nowrap transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:shrink-0 ${variants[variant]} ${className}`}
       {...props}
     />
   );

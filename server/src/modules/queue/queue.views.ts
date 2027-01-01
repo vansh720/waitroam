@@ -43,8 +43,10 @@ export async function staffQueueView(line: Line) {
     minutesPerPatient: Math.round(queue.pace),
     serving: queue.serving && {
       ...tokenView(queue.serving),
-      minutesInside: Math.floor(queue.minutesInside),
+      secondsInside: Math.floor(queue.minutesInside * 60),
     },
+    /** When the doctor is back, or null when they are not on a break. */
+    breakUntil: queue.breakUntil,
     waiting: queue.waiting.map((token, index) => ({
       ...tokenView(token),
       ...queue.waitFor(index),
@@ -82,6 +84,7 @@ export async function patientTokenView(line: Line, token: Token, clinic: Clinic,
     callCount: token.callCount,
     canDelay: token.status === 'serving' && !token.delayed,
     nowServing: queue.serving && codeOf(line, queue.serving),
+    breakUntil: queue.breakUntil,
     place: placeOf(queue, token),
     /** The codes ahead, in order. */
     ahead: codesAhead(line, queue, token),

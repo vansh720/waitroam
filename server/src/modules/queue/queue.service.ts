@@ -4,10 +4,10 @@
  */
 import { mongo, type Types } from 'mongoose';
 import { AppError } from '../../lib/app-error.js';
-import { dayIn } from '../../lib/time.js';
+import { addMinutes, dayIn } from '../../lib/time.js';
 import type { Clinic } from '../clinics/clinic.model.js';
 import type { Doctor } from '../doctors/doctor.model.js';
-import { takeNumber } from './queue-day.model.js';
+import { endBreak, findBreak, startBreak, takeNumber } from './queue-day.model.js';
 import { buildQueue, returningPlace } from './queue.js';
 import { LINE_ORDER, TokenModel, type Token, type TokenSource } from './token.model.js';
 
@@ -27,8 +27,11 @@ export function lineToday(doctor: Line['doctor'], clinic: Pick<Clinic, 'timezone
 }
 
 export async function loadQueue({ doctor, day }: Line, now = new Date()) {
-  const tokens = await TokenModel.find({ doctor: doctor._id, day }).lean<Token[]>();
-  return buildQueue(tokens, doctor.minutesPerPatient, now);
+  const [tokens, breakUntil] = await Promise.all([
+    TokenModel.find({ doctor: doctor._id, day }).lean<Token[]>(),
+    findBreak(doctor._id, day),
+  ]);
+  return buildQueue(tokens, doctor.minutesPerPatient, now, breakUntil);
 }
 
 type NewToken = { name: string; phone?: string; priority?: boolean; source: TokenSource };
@@ -69,18 +72,13 @@ export async function checkPhoneLimit({ doctor, day }: Line, phone: string) {
 /**
  * Ends the current visit and calls the next patient. These are two steps, not a transaction:
  * if the server stops in between, nobody is inside and pressing "Next" again continues the line.
+ * It also ends a break, because the doctor is back.
  */
 export async function callNext({ doctor, day }: Line, current: Types.ObjectId | null) {
   const line = { doctor: doctor._id, day };
   const now = new Date();
 
-  if (current) {
-    const finished = await TokenModel.updateOne(
-      { ...line, _id: current, status: 'serving' },
-      { status: 'done', finishedAt: now },
-    );
-    if (finished.modifiedCount === 0) throw queueChanged();
-  }
+  if (current) await finishVisit(line, current);
 
   try {
     await TokenModel.findOneAndUpdate(
@@ -93,6 +91,29 @@ export async function callNext({ doctor, day }: Line, current: Types.ObjectId | 
     if (error instanceof mongo.MongoServerError && error.code === 11000) throw queueChanged();
     throw error;
   }
+  await endBreak(doctor._id, day);
+}
+
+/** Ends the current visit and keeps the room empty for a while. */
+export async function takeBreak(
+  { doctor, day }: Line,
+  { current, minutes }: { current: Types.ObjectId | null; minutes: number },
+) {
+  const line = { doctor: doctor._id, day };
+
+  if (current) await finishVisit(line, current);
+  // The screen showed an empty room, but somebody has just been called in.
+  else if (await TokenModel.exists({ ...line, status: 'serving' })) throw queueChanged();
+
+  await startBreak(doctor._id, day, addMinutes(new Date(), minutes));
+}
+
+async function finishVisit(line: { doctor: Types.ObjectId; day: string }, current: Types.ObjectId) {
+  const finished = await TokenModel.updateOne(
+    { ...line, _id: current, status: 'serving' },
+    { status: 'done', finishedAt: new Date() },
+  );
+  if (finished.modifiedCount === 0) throw queueChanged();
 }
 
 export async function callAgain(token: Token) {

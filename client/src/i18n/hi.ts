@@ -29,6 +29,7 @@ export const hi: Dictionary = {
     next: 'अगला',
     you: 'आप',
     more: (count) => `${count} और`,
+    onBreak: (doctor, time) => `${doctor} ${time} तक ब्रेक पर हैं।`,
     freeUntil: (time) => `लगभग ${time} तक आपके पास समय है।`,
     stayNear: 'क्लिनिक के आस-पास रहें।',
     comeBack: 'अब क्लिनिक लौट आइए।',

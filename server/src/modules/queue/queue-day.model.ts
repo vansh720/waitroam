@@ -4,11 +4,26 @@ const queueDaySchema = new Schema({
   doctor: { type: Schema.Types.ObjectId, ref: 'Doctor', required: true },
   day: { type: String, required: true },
   lastNumber: { type: Number, required: true, default: 0 },
+  /** When the doctor is back. Missing when they are not on a break. */
+  breakUntil: Date,
 });
 
 queueDaySchema.index({ doctor: 1, day: 1 }, { unique: true });
 
 const QueueDayModel = model('QueueDay', queueDaySchema);
+
+export async function findBreak(doctor: Types.ObjectId, day: string) {
+  const queueDay = await QueueDayModel.findOne({ doctor, day }, { breakUntil: 1 }).lean();
+  return queueDay?.breakUntil ?? null;
+}
+
+export async function startBreak(doctor: Types.ObjectId, day: string, breakUntil: Date) {
+  await QueueDayModel.updateOne({ doctor, day }, { breakUntil }, { upsert: true });
+}
+
+export async function endBreak(doctor: Types.ObjectId, day: string) {
+  await QueueDayModel.updateOne({ doctor, day }, { $unset: { breakUntil: 1 } });
+}
 
 /** The database adds one in a single step, so two people can never get the same number. */
 export async function takeNumber(doctor: Types.ObjectId, day: string) {

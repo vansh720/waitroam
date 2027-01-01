@@ -67,7 +67,8 @@ and removes it afterwards.
 - **No skipped patients.** "Next" says which patient the screen shows as inside. If someone else
   has already pressed it, the second press is refused instead of calling one more patient.
 - **Honest wait times.** The estimate is the rest of the current visit plus the people ahead,
-  using the median of the last ten visits. A forgotten visit does not change it.
+  using the median of the last ten visits. A forgotten visit does not change it. When the
+  doctor takes a break, every wait grows by what is left of it.
 - **Fair return.** A patient who missed their turn goes behind the next two people. Their place is
   the midpoint between two neighbours, so no other token is rewritten. A patient who is called but
   needs a few more minutes can do the same, once.

@@ -21,7 +21,9 @@ export type WaitingToken = QueueToken & Place;
 export type Queue = {
   doctor: Doctor;
   minutesPerPatient: number;
-  serving: (QueueToken & { minutesInside: number }) | null;
+  serving: (QueueToken & { secondsInside: number }) | null;
+  /** When the doctor is back, or null when they are not on a break. */
+  breakUntil: string | null;
   /** In the order they will be called. */
   waiting: WaitingToken[];
   missed: QueueToken[];
@@ -35,6 +37,8 @@ export type Queue = {
 export type QueueAction =
   /** `current` is the patient the screen shows as inside, so nobody is skipped by mistake. */
   | { type: 'next'; doctorId: string; current: string | null }
+  /** Ends the current visit and keeps the room empty for this long. */
+  | { type: 'break'; doctorId: string; current: string | null; minutes: number }
   | { type: 'call-again' | 'missed' | 'put-back' | 'cancel'; tokenId: string }
   | { type: 'priority'; tokenId: string; priority: boolean };
 
@@ -58,6 +62,11 @@ export function useQueueAction() {
       case 'next':
         return post<{ queue: Queue }>(`/queues/${action.doctorId}/next`, {
           current: action.current,
+        });
+      case 'break':
+        return post<{ queue: Queue }>(`/queues/${action.doctorId}/break`, {
+          current: action.current,
+          minutes: action.minutes,
         });
       case 'priority':
         return post<{ queue: Queue }>(`/tokens/${action.tokenId}/priority`, {

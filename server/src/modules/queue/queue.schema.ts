@@ -28,4 +28,7 @@ export const addTokenSchema = z.object({
 /** The patient the screen shows as inside, so a double click cannot skip somebody. */
 export const callNextSchema = z.object({ current: objectId.nullable() });
 
+/** The patient inside is done once the break starts. */
+export const breakSchema = callNextSchema.extend({ minutes: z.number().int().min(5).max(180) });
+
 export const prioritySchema = z.object({ priority: z.boolean() });

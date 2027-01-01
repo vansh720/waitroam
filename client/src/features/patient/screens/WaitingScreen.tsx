@@ -1,4 +1,4 @@
-import { Navigation } from 'lucide-react';
+import { Coffee, Navigation } from 'lucide-react';
 import { OfflineNotice } from '@/components/OfflineNotice';
 import { useLanguage } from '@/i18n/language';
 import { CancelToken } from '../CancelToken';
@@ -20,11 +20,13 @@ type WaitingScreenProps = {
 
 export function WaitingScreen({ token, staleSince }: WaitingScreenProps) {
   const { t, formatTime } = useLanguage();
-  const { clinic, doctor, place } = token;
+  const { clinic, doctor, place, breakUntil } = token;
   if (!place) return null;
 
   const time = (date: string | number) => formatTime(date, clinic.timezone);
-  const isAlmost = place.ahead <= ALMOST;
+  const hasTime = place.waitMinutes > WAY_BACK + 5;
+  // During a long break even the next patient can stay away a little longer.
+  const isAlmost = place.ahead <= ALMOST && !(breakUntil && hasTime);
 
   return (
     <PatientPage
@@ -68,11 +70,24 @@ export function WaitingScreen({ token, staleSince }: WaitingScreenProps) {
 
       <LineTrack token={token} />
 
+      {breakUntil && (
+        <p className="mt-5 flex items-center gap-2.5 text-lg leading-snug font-medium">
+          <Coffee className="size-6 shrink-0" aria-hidden="true" />
+          {t.token.onBreak(doctor.name, time(breakUntil))}
+        </p>
+      )}
+
       <p
         role="status"
         className="mt-6 text-[1.65rem] leading-tight font-bold tracking-tight text-balance"
       >
-        <Advice place={place} isOffline={staleSince !== null} time={time} />
+        <Advice
+          place={place}
+          isAlmost={isAlmost}
+          hasTime={hasTime}
+          isOffline={staleSince !== null}
+          time={time}
+        />
       </p>
 
       <div className="mt-auto pt-8">
@@ -99,16 +114,20 @@ export function WaitingScreen({ token, staleSince }: WaitingScreenProps) {
   );
 }
 
-type AdviceProps = { place: Place; isOffline: boolean; time: (date: number) => string };
+type AdviceProps = {
+  place: Place;
+  isAlmost: boolean;
+  hasTime: boolean;
+  isOffline: boolean;
+  time: (date: number) => string;
+};
 
 /** What to do now, in one sentence. */
-function Advice({ place, isOffline, time }: AdviceProps) {
+function Advice({ place, isAlmost, hasTime, isOffline, time }: AdviceProps) {
   const { t } = useLanguage();
   const backBy = time(new Date(place.expectedAt).getTime() - WAY_BACK * 60_000);
-  const hasTime = place.waitMinutes > WAY_BACK + 5;
 
-  if (place.ahead === 0) return t.token.youAreNext;
-  if (place.ahead <= ALMOST) return t.token.comeBack;
+  if (isAlmost) return place.ahead === 0 ? t.token.youAreNext : t.token.comeBack;
   if (!hasTime) return t.token.stayNear;
   return isOffline ? t.token.backBy(backBy) : t.token.freeUntil(backBy);
 }

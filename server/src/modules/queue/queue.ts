@@ -16,7 +16,12 @@ const AHEAD_OF_RETURNING = 2;
 export type Queue = ReturnType<typeof buildQueue>;
 
 /** Turns one doctor's tokens for one day into the line as it is right now. */
-export function buildQueue(tokens: Token[], minutesPerPatient: number, now: Date) {
+export function buildQueue(
+  tokens: Token[],
+  minutesPerPatient: number,
+  now: Date,
+  plannedBreak: Date | null = null,
+) {
   const serving = tokens.find((token) => token.status === 'serving') ?? null;
   const waiting = tokens.filter((token) => token.status === 'waiting').sort(byPlace);
   const missed = tokens.filter((token) => token.status === 'missed');
@@ -24,17 +29,23 @@ export function buildQueue(tokens: Token[], minutesPerPatient: number, now: Date
 
   const pace = measurePace(done, minutesPerPatient);
   const minutesInside = serving?.calledAt ? minutesBetween(serving.calledAt, now) : 0;
-  const currentVisit = serving ? Math.max(1, pace - minutesInside) : 0;
+  // A break counts only while the room is empty and its time is not over.
+  const breakUntil = !serving && plannedBreak && plannedBreak > now ? plannedBreak : null;
+
+  let untilFree = 0;
+  if (serving) untilFree = Math.max(1, pace - minutesInside);
+  else if (breakUntil) untilFree = minutesBetween(now, breakUntil);
 
   /** The wait for someone with this many people ahead of them, not counting the one inside. */
   const waitFor = (ahead: number) => {
-    const waitMinutes = Math.round(currentVisit + ahead * pace);
+    const waitMinutes = Math.round(untilFree + ahead * pace);
     return { ahead, waitMinutes, expectedAt: addMinutes(now, waitMinutes) };
   };
 
   return {
     serving,
     minutesInside,
+    breakUntil,
     waiting,
     missed,
     seen: done.length,
