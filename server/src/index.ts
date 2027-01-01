@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
+import { startLive } from './modules/live/live.js';
 import { startCleanup } from './modules/queue/cleanup.js';
 
 async function start() {
@@ -12,14 +13,15 @@ async function start() {
   startCleanup();
 
   const server = createServer(createApp());
+  const live = startLive(server);
   server.listen(env.PORT, () => logger.info(`Server running on http://localhost:${env.PORT}`));
 
-  const shutdown = (signal: string) => {
+  const shutdown = async (signal: string) => {
     logger.info(`${signal} received, shutting down`);
-    server.close(async () => {
-      await disconnectDb();
-      process.exit(0);
-    });
+    // Ends the live connections first, then waits for the requests that are still running.
+    await live.close();
+    await disconnectDb();
+    process.exit(0);
   };
 
   process.once('SIGINT', shutdown);

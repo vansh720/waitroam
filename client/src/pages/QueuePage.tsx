@@ -1,3 +1,4 @@
+import { Tv } from 'lucide-react';
 import { useState } from 'react';
 import { useStaff } from '@/app/StaffLayout';
 import { DayStats } from '@/features/queue/DayStats';
@@ -16,11 +17,22 @@ export function QueuePage() {
 
   return (
     <main className="px-4 pt-2 pb-8 sm:px-8">
-      <LiveQueues timezone={timezone}>
+      <LiveQueues clinic={clinic}>
         {(queues, asOf) => (
           <>
             <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 not-first:mt-5">
-              <h1 className="text-3xl font-bold tracking-tight">{formatDay(asOf, timezone)}</h1>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <h1 className="text-3xl font-bold tracking-tight">{formatDay(asOf, timezone)}</h1>
+                <a
+                  href={`/tv/${clinic.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl font-semibold text-wait-ink hover:underline"
+                >
+                  <Tv className="size-5" aria-hidden="true" />
+                  Waiting room TV
+                </a>
+              </div>
               <DayStats queues={queues} />
             </div>
 

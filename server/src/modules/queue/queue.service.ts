@@ -1,12 +1,14 @@
 /**
  * Every change to a line. Each change names the status it expects, so when two people act at the
- * same moment one of them wins and the other is told that the queue has changed.
+ * same moment one of them wins and the other is told that the queue has changed. Every change is
+ * also announced to the open screens.
  */
 import { mongo, type Types } from 'mongoose';
 import { AppError } from '../../lib/app-error.js';
 import { addMinutes, dayIn } from '../../lib/time.js';
 import type { Clinic } from '../clinics/clinic.model.js';
 import type { Doctor } from '../doctors/doctor.model.js';
+import { announceChange } from '../live/live.js';
 import { endBreak, findBreak, startBreak, takeNumber } from './queue-day.model.js';
 import { buildQueue, returningPlace } from './queue.js';
 import { LINE_ORDER, TokenModel, type Token, type TokenSource } from './token.model.js';
@@ -39,7 +41,7 @@ type NewToken = { name: string; phone?: string; priority?: boolean; source: Toke
 export async function addToken({ doctor, day }: Line, input: NewToken) {
   const number = await takeNumber(doctor._id, day);
 
-  return TokenModel.create({
+  const token = await TokenModel.create({
     clinic: doctor.clinic,
     doctor: doctor._id,
     day,
@@ -50,6 +52,8 @@ export async function addToken({ doctor, day }: Line, input: NewToken) {
     priority: input.priority ?? false,
     source: input.source,
   });
+  announceChange(doctor.clinic, doctor._id);
+  return token;
 }
 
 /** Stops one phone from filling the line. A parent can still bring two children. */
@@ -92,6 +96,7 @@ export async function callNext({ doctor, day }: Line, current: Types.ObjectId | 
     throw error;
   }
   await endBreak(doctor._id, day);
+  announceChange(doctor.clinic, doctor._id);
 }
 
 /** Ends the current visit and keeps the room empty for a while. */
@@ -106,6 +111,7 @@ export async function takeBreak(
   else if (await TokenModel.exists({ ...line, status: 'serving' })) throw queueChanged();
 
   await startBreak(doctor._id, day, addMinutes(new Date(), minutes));
+  announceChange(doctor.clinic, doctor._id);
 }
 
 async function finishVisit(line: { doctor: Types.ObjectId; day: string }, current: Types.ObjectId) {
@@ -161,4 +167,5 @@ async function returnToLine(token: Token) {
 async function change(token: Token, from: Token['status'], update: mongo.UpdateFilter<Token>) {
   const result = await TokenModel.updateOne({ _id: token._id, status: from }, update);
   if (result.modifiedCount === 0) throw queueChanged();
+  announceChange(token.clinic, token.doctor);
 }

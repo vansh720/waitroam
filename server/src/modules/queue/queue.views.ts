@@ -1,4 +1,5 @@
 /** What staff and patients are allowed to see. Patients never see another patient's name. */
+import type { Types } from 'mongoose';
 import type { Clinic } from '../clinics/clinic.model.js';
 import { loadQueue, type Line } from './queue.service.js';
 import { returningPlace, type Queue } from './queue.js';
@@ -6,7 +7,8 @@ import type { Token } from './token.model.js';
 
 const codeOf = ({ doctor }: Line, token: Token) => `${doctor.prefix}-${token.number}`;
 
-export const clinicView = (clinic: Clinic) => ({
+export const clinicView = (clinic: Clinic & { _id: Types.ObjectId }) => ({
+  id: clinic._id.toString(),
   name: clinic.name,
   slug: clinic.slug,
   timezone: clinic.timezone,
@@ -66,7 +68,26 @@ export async function joinOptionView(line: Line) {
   return { ...doctorView(line), ...queue.waitFor(queue.waiting.length) };
 }
 
-export async function patientTokenView(line: Line, token: Token, clinic: Clinic, today: string) {
+const NEXT_ON_BOARD = 4;
+
+/** One room on the waiting room TV. Everyone can see it, so it has codes and no names. */
+export async function boardRoomView(line: Line) {
+  const { serving, breakUntil, waiting } = await loadQueue(line);
+  return {
+    doctor: doctorView(line),
+    /** `calledAt` changes when the patient is called again, so the TV can draw attention to it. */
+    serving: serving && { code: codeOf(line, serving), calledAt: serving.lastCalledAt },
+    breakUntil,
+    next: waiting.slice(0, NEXT_ON_BOARD).map((token) => codeOf(line, token)),
+  };
+}
+
+export async function patientTokenView(
+  line: Line,
+  token: Token,
+  clinic: Clinic & { _id: Types.ObjectId },
+  today: string,
+) {
   const base = {
     publicId: token.publicId,
     code: codeOf(line, token),

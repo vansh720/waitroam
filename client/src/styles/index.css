@@ -67,6 +67,11 @@
   --color-paper-mute: #56608a;
   --color-paper-line: #dce1f1;
 
+  /* The waiting room TV is always dark, so the three colours stand out across the room. */
+  --color-board: #0a0f22;
+  --color-board-card: #1b2450;
+  --color-board-ink: #c6cfff;
+
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 }
@@ -120,6 +125,18 @@
 @utility animate-rise {
   @media (prefers-reduced-motion: no-preference) {
     animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+
+/* A patient has just been called: the whole card lights up three times. */
+@keyframes call {
+  50% {
+    background: #d6ffe9;
+  }
+}
+@utility animate-call {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: call 1s ease-in-out 3;
   }
 }
 

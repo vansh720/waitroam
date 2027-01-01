@@ -3,14 +3,12 @@ import { OfflineNotice } from '@/components/OfflineNotice';
 import { useLanguage } from '@/i18n/language';
 import { CancelToken } from '../CancelToken';
 import { LineTrack } from '../LineTrack';
-import type { OpenToken, Place } from '../patient';
+import { canStayAway, WAY_BACK, type OpenToken, type Place } from '../patient';
 import { PatientPage } from '../PatientPage';
 import { Ticket, TicketTear } from '../Ticket';
 
 /** From here on the patient should be walking back. */
 const ALMOST = 2;
-/** Time to get back to the clinic, in minutes. */
-const WAY_BACK = 15;
 
 type WaitingScreenProps = {
   token: OpenToken;
@@ -24,7 +22,7 @@ export function WaitingScreen({ token, staleSince }: WaitingScreenProps) {
   if (!place) return null;
 
   const time = (date: string | number) => formatTime(date, clinic.timezone);
-  const hasTime = place.waitMinutes > WAY_BACK + 5;
+  const hasTime = canStayAway(place.waitMinutes);
   // During a long break even the next patient can stay away a little longer.
   const isAlmost = place.ahead <= ALMOST && !(breakUntil && hasTime);
 

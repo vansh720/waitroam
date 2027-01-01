@@ -9,14 +9,14 @@ import { errorMessage } from '@/lib/api';
 
 /** A doctor's own line, made to be read at a glance from across the desk. */
 export function DoctorPage() {
-  const { timezone } = useStaff().clinic;
+  const { clinic } = useStaff();
 
   return (
     <main className="px-4 pb-5 sm:px-8">
-      <LiveQueues timezone={timezone}>
+      <LiveQueues clinic={clinic}>
         {([queue], asOf) =>
           queue ? (
-            <DoctorQueue queue={queue} asOf={asOf} timezone={timezone} />
+            <DoctorQueue queue={queue} asOf={asOf} timezone={clinic.timezone} />
           ) : (
             <p className="pt-8 text-lg">
               This account is not linked to a doctor yet. Please ask the clinic's admin.

@@ -14,6 +14,7 @@ wait wherever they like and come back when it is their turn.
 | ------ | -------------------------------------------------------- |
 | Client | React, TypeScript, Vite, Tailwind CSS, TanStack Query    |
 | Server | Node.js, Express, TypeScript, MongoDB with Mongoose, Zod |
+| Live   | Socket.IO                                                |
 | Tests  | Vitest, Supertest                                        |
 
 ## Run it locally
@@ -33,6 +34,9 @@ The app opens on http://localhost:5173 and the server runs on http://localhost:4
 
 To see what a patient sees, open http://localhost:5173/c/aarogya-clinic and take a token. Then sign
 in as reception in another window and call them.
+
+The waiting room TV is at http://localhost:5173/tv/aarogya-clinic. It needs no sign in, because it
+shows token codes and no names.
 
 The demo clinic has these logins. The password is `waitroam-demo` for all of them.
 
@@ -77,6 +81,21 @@ and removes it afterwards.
 
 The rules are in `server/src/modules/queue/queue.ts` and do not touch the database.
 
+## How the screens stay live
+
+- **A signal, not data.** After every change the server tells the clinic's open screens which
+  doctor's line has changed, and nothing else. Each screen then asks the API, which already decides
+  what that person may see. The live connection needs no login and cannot leak a name.
+- **It works without the connection too.** A screen that cannot connect asks again every few
+  seconds, and it loads the line again as soon as it is back.
+- **A full waiting room does not ask at once.** Phones follow only their own doctor and spread their
+  requests over a second.
+- **Old numbers are marked.** When a screen cannot reach the server, it shows the time its numbers
+  are from.
+
+The server keeps the connections in memory, so it runs as one instance. Running several needs a
+[Socket.IO adapter](https://socket.io/docs/v4/adapter/) so they can pass the signal on.
+
 ## Structure
 
 ```
@@ -85,7 +104,7 @@ client/src
   components/   shared UI
   features/     data and logic per feature
   i18n/         English and Hindi text
-  lib/          API client, query client
+  lib/          API client, query client, live connection
   pages/        one file per screen
   styles/       design tokens
 

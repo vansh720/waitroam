@@ -12,7 +12,7 @@ Each task is built, tested and pushed on its own.
       priority, cancel, add a walk-in, token slip to print
 - [x] **6. Doctor screen**: current patient with a timer, call next, up next, take a break that
       moves every wait time
-- [ ] **7. Live updates**: Socket.IO on every screen, waiting room TV
+- [x] **7. Live updates**: Socket.IO on every screen, waiting room TV with a sound on each call
 - [ ] **8. PWA**: install, offline token, push notifications, sound and vibration on your turn
 - [ ] **9. Clinic tools**: analytics, QR poster, settings, set up a new clinic
 - [ ] **10. Release**: GitHub Actions, deploy on free hosting,

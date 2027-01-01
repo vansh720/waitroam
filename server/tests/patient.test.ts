@@ -101,6 +101,41 @@ describe('a visit from the QR code to the room', () => {
   });
 });
 
+describe('the waiting room TV', () => {
+  const board = async () => (await request(app).get('/api/patient/clinics/tv/board')).body;
+
+  it('shows who goes in and who is next, by code only', async () => {
+    const tv = await createClinic('tv');
+    doctorIds.tv = tv.doctor._id.toString();
+    const room = { doctor: { name: 'Doctor tv', room: 'Room 1' }, breakUntil: null };
+    expect(await board()).toMatchObject({
+      clinic: { id: tv.clinic._id.toString(), name: 'Clinic tv' },
+      rooms: [{ ...room, serving: null, next: [] }],
+    });
+
+    for (let n = 1; n <= 6; n++) await join('tv', 'Private Person', `987657777${n}`).expect(201);
+    const login = await signedIn(app, 'desk@tv.example');
+    const next = `/api/queues/${doctorIds.tv}/next`;
+    const { serving } = (await login.post(next).send({ current: null })).body.queue;
+
+    const called = await board();
+    expect(called.rooms).toMatchObject([
+      { ...room, serving: { code: 'A-1' }, next: ['A-2', 'A-3', 'A-4', 'A-5'] },
+    ]);
+    expect(JSON.stringify(called)).not.toMatch(/Private Person|98765|phone|patientName/);
+
+    // Calling again keeps the code but tells the TV to draw attention to it.
+    await login.post(`/api/tokens/${serving.id}/call-again`).expect(200);
+    const again = (await board()).rooms[0].serving;
+    expect(again.code).toBe('A-1');
+    expect(again.calledAt > called.rooms[0].serving.calledAt).toBe(true);
+  });
+
+  it('answers 404 for a clinic that does not exist', async () => {
+    await request(app).get('/api/patient/clinics/nowhere/board').expect(404);
+  });
+});
+
 describe('limits', () => {
   it('allows three open tokens per phone, however the number is written', async () => {
     await join('east', 'Child one', '9876533333').expect(201);

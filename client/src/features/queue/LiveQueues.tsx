@@ -7,14 +7,14 @@ import { staleSince } from '@/lib/query-client';
 import { useQueues, type Queue } from './queues';
 
 type LiveQueuesProps = {
-  timezone: string;
+  clinic: { id: string; timezone: string };
   /** `asOf` is when the lines were loaded. */
   children: (queues: Queue[], asOf: number) => ReactNode;
 };
 
 /** Loads today's lines, keeps them fresh, and says so when it cannot. */
-export function LiveQueues({ timezone, children }: LiveQueuesProps) {
-  const query = useQueues();
+export function LiveQueues({ clinic, children }: LiveQueuesProps) {
+  const query = useQueues(clinic.id);
 
   if (!query.data) {
     return query.isError ? (
@@ -37,7 +37,7 @@ export function LiveQueues({ timezone, children }: LiveQueuesProps) {
       {lostAt !== null && (
         <OfflineNotice
           title="Not connected"
-          text={`This is the queue from ${formatTime(lostAt, timezone)}. It will update once you are back online.`}
+          text={`This is the queue from ${formatTime(lostAt, clinic.timezone)}. It will update once you are back online.`}
         />
       )}
       {children(query.data, query.dataUpdatedAt)}

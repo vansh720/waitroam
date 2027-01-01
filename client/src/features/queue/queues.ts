@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { pollEvery, useLive } from '@/lib/live';
 
 export type Doctor = { id: string; name: string; speciality: string; room: string };
 
@@ -47,11 +48,12 @@ export type NewToken = { doctorId: string; name: string; phone: string; priority
 const QUEUES_KEY = ['queues'];
 
 /** Every line the signed-in person can manage today. */
-export function useQueues() {
+export function useQueues(clinicId: string) {
+  const isLive = useLive({ clinicId, queryKey: QUEUES_KEY });
   return useQuery({
     queryKey: QUEUES_KEY,
     queryFn: async () => (await api<{ queues: Queue[] }>('/queues')).queues,
-    refetchInterval: 5_000,
+    refetchInterval: pollEvery(isLive, 5_000),
     refetchOnWindowFocus: 'always',
   });
 }

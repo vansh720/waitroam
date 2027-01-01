@@ -14,8 +14,9 @@ import {
   letOthersGo,
   lineToday,
   putBack,
+  type Line,
 } from './queue.service.js';
-import { clinicView, joinOptionView, patientTokenView } from './queue.views.js';
+import { boardRoomView, clinicView, joinOptionView, patientTokenView } from './queue.views.js';
 import { TokenModel, type Token } from './token.model.js';
 
 /** High enough for a full waiting room that shares one Wi-Fi address. */
@@ -32,6 +33,17 @@ async function findClinic(slug: string) {
   const clinic = await ClinicModel.findOne({ slug: slug.toLowerCase() }).lean();
   if (!clinic) throw new AppError(404, 'NOT_FOUND', 'We could not find this clinic.');
   return clinic;
+}
+
+/** Every doctor's line at the clinic today, each turned into what one screen needs. */
+async function viewLines<View>(
+  clinic: Awaited<ReturnType<typeof findClinic>>,
+  view: (line: Line) => Promise<View>,
+) {
+  const doctors = await DoctorModel.find({ clinic: clinic._id, isActive: true })
+    .sort({ prefix: 1 })
+    .lean();
+  return Promise.all(doctors.map((doctor) => view(lineToday(doctor, clinic))));
 }
 
 async function findToken(publicId: string) {
@@ -57,14 +69,13 @@ export const patientRouter = Router();
 
 patientRouter.get('/clinics/:slug', async (req, res) => {
   const clinic = await findClinic(req.params.slug);
-  const doctors = await DoctorModel.find({ clinic: clinic._id, isActive: true })
-    .sort({ prefix: 1 })
-    .lean();
+  res.json({ clinic: clinicView(clinic), doctors: await viewLines(clinic, joinOptionView) });
+});
 
-  res.json({
-    clinic: clinicView(clinic),
-    doctors: await Promise.all(doctors.map((doctor) => joinOptionView(lineToday(doctor, clinic)))),
-  });
+/** For the TV in the waiting room. */
+patientRouter.get('/clinics/:slug/board', async (req, res) => {
+  const clinic = await findClinic(req.params.slug);
+  res.json({ clinic: clinicView(clinic), rooms: await viewLines(clinic, boardRoomView) });
 });
 
 patientRouter.post('/clinics/:slug/tokens', joinLimiter, async (req, res) => {
