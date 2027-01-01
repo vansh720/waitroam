@@ -31,6 +31,8 @@ npm run dev
 
 The app opens on http://localhost:5173 and the server runs on http://localhost:4000.
 
+To see what a patient sees, open http://localhost:5173/c/aarogya-clinic and take a token.
+
 The demo clinic has these logins. The password is `waitroam-demo` for all of them.
 
 | Email                   | Role      |
@@ -66,7 +68,8 @@ and removes it afterwards.
 - **Honest wait times.** The estimate is the rest of the current visit plus the people ahead,
   using the median of the last ten visits. A forgotten visit does not change it.
 - **Fair return.** A patient who missed their turn goes behind the next two people. Their place is
-  the midpoint between two neighbours, so no other token is rewritten.
+  the midpoint between two neighbours, so no other token is rewritten. A patient who is called but
+  needs a few more minutes can do the same, once.
 - **Private by default.** Patients open their token with a random link and never see other names.
   Names and phone numbers are removed after the day ends.
 
@@ -79,6 +82,7 @@ client/src
   app/          router and app-level setup
   components/   shared UI
   features/     data and logic per feature
+  i18n/         English and Hindi text
   lib/          API client, query client
   pages/        one file per screen
   styles/       design tokens

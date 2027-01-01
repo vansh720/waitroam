@@ -6,11 +6,12 @@ Each task is built, tested and pushed on its own.
 - [x] **2. Data and staff login**: clinic, doctor, staff and token models, sign in, demo data
 - [x] **3. Queue API**: give a token, call next, call again, missed, put back, priority, wait time,
       remove names and phone numbers after the day ends
-- [ ] **4. Patient pages**: join from the QR code, live token, your turn, missed turn, Hindi
+- [x] **4. Patient pages**: join from the QR code, live token, your turn, a few more minutes,
+      missed turn, English and Hindi
 - [ ] **5. Reception dashboard**: both doctor queues, add a walk-in, token slip
 - [ ] **6. Doctor screen**: current patient, call next, take a break
 - [ ] **7. Live updates**: Socket.IO on every screen, waiting room TV
-- [ ] **8. PWA**: install, offline token, push notifications
+- [ ] **8. PWA**: install, offline token, push notifications, sound and vibration on your turn
 - [ ] **9. Clinic tools**: analytics, QR poster, settings, set up a new clinic
 - [ ] **10. Release**: GitHub Actions, deploy on free hosting,
       real visitor address behind the host's proxy for the rate limits

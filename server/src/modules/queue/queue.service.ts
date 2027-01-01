@@ -113,15 +113,28 @@ export async function setPriority(token: Token, priority: boolean) {
 
 /** Puts a patient who missed their turn back in line, near the front. */
 export async function putBack(token: Token) {
+  await change(token, 'missed', await returnToLine(token));
+}
+
+/** The patient was called but needs more time, so the next two people go first. Works once. */
+export async function letOthersGo(token: Token) {
+  if (token.delayed) {
+    throw new AppError(409, 'ALREADY_DELAYED', 'You can only ask for more time once.');
+  }
+  const update = await returnToLine(token);
+  await change(token, 'serving', { ...update, $set: { ...update.$set, delayed: true } });
+}
+
+async function returnToLine(token: Token) {
   const tokens = await TokenModel.find({ doctor: token.doctor, day: token.day }).lean<Token[]>();
   const { waiting } = buildQueue(tokens, 1, new Date());
   const lastNumber = Math.max(...tokens.map(({ number }) => number));
   const { order } = returningPlace(waiting, lastNumber);
 
-  await change(token, 'missed', {
-    $set: { status: 'waiting', order, priority: false, callCount: 0 },
-    $unset: { calledAt: 1, lastCalledAt: 1, finishedAt: 1 },
-  });
+  return {
+    $set: { status: 'waiting' as const, order, priority: false, callCount: 0 },
+    $unset: { calledAt: 1, lastCalledAt: 1, finishedAt: 1 } as const,
+  };
 }
 
 async function change(token: Token, from: Token['status'], update: mongo.UpdateFilter<Token>) {

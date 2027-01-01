@@ -60,6 +60,13 @@
   --color-soon-ink: var(--soon-ink);
   --color-now: #2ad483;
   --color-now-deep: #06341f;
+  --color-live: #15b46a;
+  /* A paper ticket stays white in dark mode. */
+  --color-paper: #ffffff;
+  --color-paper-ink: #10183a;
+  --color-paper-mute: #56608a;
+  --color-paper-line: #dce1f1;
+
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 }
@@ -81,4 +88,37 @@
   line-height: 0.82;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+/* Whole-page colours. --page lets a ticket cut its notches out of the page behind it. */
+@utility page-wait {
+  --page: var(--wait);
+  background: var(--page);
+  color: #fff;
+}
+@utility page-soon {
+  --page: #ffc633;
+  background: var(--page);
+  color: #10183a;
+}
+@utility page-now {
+  --page: #2ad483;
+  background: var(--page);
+  color: #06341f;
+}
+@utility page-plain {
+  --page: var(--bg);
+  background: var(--page);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@utility animate-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 }

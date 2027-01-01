@@ -7,8 +7,15 @@ import { validate } from '../../lib/validate.js';
 import { ClinicModel } from '../clinics/clinic.model.js';
 import { DoctorModel } from '../doctors/doctor.model.js';
 import { joinSchema } from './queue.schema.js';
-import { addToken, cancel, checkPhoneLimit, lineToday, putBack } from './queue.service.js';
-import { joinOptionView, patientTokenView } from './queue.views.js';
+import {
+  addToken,
+  cancel,
+  checkPhoneLimit,
+  letOthersGo,
+  lineToday,
+  putBack,
+} from './queue.service.js';
+import { clinicView, joinOptionView, patientTokenView } from './queue.views.js';
 import { TokenModel, type Token } from './token.model.js';
 
 /** High enough for a full waiting room that shares one Wi-Fi address. */
@@ -55,7 +62,7 @@ patientRouter.get('/clinics/:slug', async (req, res) => {
     .lean();
 
   res.json({
-    clinic: { name: clinic.name, slug: clinic.slug, timezone: clinic.timezone },
+    clinic: clinicView(clinic),
     doctors: await Promise.all(doctors.map((doctor) => joinOptionView(lineToday(doctor, clinic)))),
   });
 });
@@ -98,3 +105,4 @@ function patientAction(path: string, action: (token: Token) => Promise<void>) {
 
 patientAction('cancel', cancel);
 patientAction('rejoin', putBack);
+patientAction('delay', letOthersGo);

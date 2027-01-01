@@ -31,6 +31,8 @@ const tokenSchema = new Schema(
     calledAt: Date,
     lastCalledAt: Date,
     callCount: { type: Number, required: true, default: 0 },
+    /** The patient has used their one chance to let others go first. */
+    delayed: { type: Boolean, required: true, default: false },
     /** When the visit ended, or when the patient was marked as missed. */
     finishedAt: Date,
   },

@@ -6,6 +6,13 @@ import type { Token } from './token.model.js';
 
 const codeOf = ({ doctor }: Line, token: Token) => `${doctor.prefix}-${token.number}`;
 
+export const clinicView = (clinic: Clinic) => ({
+  name: clinic.name,
+  slug: clinic.slug,
+  timezone: clinic.timezone,
+  address: clinic.address ?? null,
+});
+
 const doctorView = ({ doctor }: Line) => ({
   id: doctor._id.toString(),
   name: doctor.name,
@@ -55,7 +62,7 @@ export async function patientTokenView(line: Line, token: Token, clinic: Clinic,
   const base = {
     publicId: token.publicId,
     code: codeOf(line, token),
-    clinic: { name: clinic.name, slug: clinic.slug, timezone: clinic.timezone },
+    clinic: clinicView(clinic),
     doctor: doctorView(line),
   };
 
@@ -67,8 +74,7 @@ export async function patientTokenView(line: Line, token: Token, clinic: Clinic,
     ...base,
     status: token.status,
     callCount: token.callCount,
-    calledAt: token.calledAt ?? null,
-    lastCalledAt: token.lastCalledAt ?? null,
+    canDelay: token.status === 'serving' && !token.delayed,
     nowServing: queue.serving && codeOf(line, queue.serving),
     place: placeOf(queue, token),
     /** The codes ahead, in order. */

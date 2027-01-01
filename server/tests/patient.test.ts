@@ -13,7 +13,7 @@ let desk: Awaited<ReturnType<typeof signedIn>>;
 const doctorIds: Record<string, string> = {};
 
 beforeAll(async () => {
-  for (const slug of ['north', 'south', 'east', 'west']) {
+  for (const slug of ['north', 'south', 'east', 'west', 'night']) {
     doctorIds[slug] = (await createClinic(slug)).doctor._id.toString();
   }
   desk = await signedIn(app, 'desk@north.example');
@@ -60,6 +60,33 @@ describe('a visit from the QR code to the room', () => {
 
     const cancelled = await request(app).post(`/api/patient/tokens/${ravi}/cancel`);
     expect(cancelled.body.token).toMatchObject({ status: 'cancelled', place: null });
+  });
+
+  it('lets a called patient ask for more time once', async () => {
+    const [first] = await Promise.all(
+      [1, 2, 3, 4].map((n) => join('west', `Patient ${n}`, `987658888${n}`).expect(201)),
+    );
+    const west = await signedIn(app, 'desk@west.example');
+    const next = `/api/queues/${doctorIds.west}/next`;
+    const call = async (current: string | null) =>
+      (await west.post(next).send({ current }).expect(200)).body.queue;
+
+    let queue = await call(null);
+    const id = queue.serving.publicId;
+    expect(first!.body.publicId).toHaveLength(16);
+    expect((await view(id)).body.token.canDelay).toBe(true);
+
+    const delayed = await request(app).post(`/api/patient/tokens/${id}/delay`).expect(200);
+    expect(delayed.body.token).toMatchObject({ status: 'waiting', place: { ahead: 2 } });
+
+    // Two others go first, then the same patient is called again.
+    queue = await call(null);
+    queue = await call(queue.serving.id);
+    queue = await call(queue.serving.id);
+    expect(queue.serving.publicId).toBe(id);
+    expect((await view(id)).body.token.canDelay).toBe(false);
+    const again = await request(app).post(`/api/patient/tokens/${id}/delay`).expect(409);
+    expect(again.body.error.code).toBe('ALREADY_DELAYED');
   });
 
   it("never shows another patient's details", async () => {
@@ -109,7 +136,7 @@ describe('the next day', () => {
   it('starts again at one, closes old tokens and removes personal details', async () => {
     // A past date, so the tokens from the tests above are not older than this one.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-01T18:00:00Z') });
-    const old = (await join('west', 'Kavita Joshi', '9876566666').expect(201)).body.publicId;
+    const old = (await join('night', 'Kavita Joshi', '9876566666').expect(201)).body.publicId;
 
     // 23:40 in India is still the same day.
     expect(await removeOldPatientDetails(new Date('2026-06-01T18:10:00Z'))).toBe(0);
@@ -119,11 +146,11 @@ describe('the next day', () => {
     expect((await view(old)).body.token).toMatchObject({ code: 'A-1', status: 'expired' });
     await request(app).post(`/api/patient/tokens/${old}/cancel`).expect(409);
 
-    const fresh = (await join('west', 'New patient', '9876577777').expect(201)).body.publicId;
+    const fresh = (await join('night', 'New patient', '9876577777').expect(201)).body.publicId;
     expect((await view(fresh)).body.token).toMatchObject({ code: 'A-1', ahead: [] });
 
     expect(await removeOldPatientDetails()).toBe(1);
-    const saved = await TokenModel.find({ doctor: doctorIds.west }).sort({ day: 1 }).lean();
+    const saved = await TokenModel.find({ doctor: doctorIds.night }).sort({ day: 1 }).lean();
     expect(saved[0]).not.toHaveProperty('patientName');
     expect(saved[0]).not.toHaveProperty('phone');
     expect(saved[1]).toMatchObject({ patientName: 'New patient', phone: '9876577777' });

@@ -5,7 +5,7 @@ import { ServerStatus } from '@/components/ServerStatus';
 const steps = [
   { label: 'Go in', token: 'A-20', className: 'bg-now text-now-deep' },
   { label: 'Almost', token: 'A-21', className: 'bg-soon text-soon-deep' },
-  { label: 'Wait', token: 'A-22', className: 'bg-white text-[#10183a]' },
+  { label: 'Wait', token: 'A-22', className: 'bg-paper text-paper-ink' },
 ];
 
 export function HomePage() {

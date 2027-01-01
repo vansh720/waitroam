@@ -39,7 +39,7 @@ async function seed() {
 
   const clinic = await ClinicModel.findOneAndUpdate(
     { slug: 'aarogya-clinic' },
-    { name: 'Aarogya Clinic' },
+    { name: 'Aarogya Clinic', address: 'MI Road, Jaipur, Rajasthan' },
     upsert,
   );
 
