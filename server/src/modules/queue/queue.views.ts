@@ -39,7 +39,12 @@ export async function staffQueueView(line: Line) {
 
   return {
     doctor: doctorView(line),
-    serving: queue.serving && tokenView(queue.serving),
+    /** Measured from today's visits, so it can differ from the doctor's usual time. */
+    minutesPerPatient: Math.round(queue.pace),
+    serving: queue.serving && {
+      ...tokenView(queue.serving),
+      minutesInside: Math.floor(queue.minutesInside),
+    },
     waiting: queue.waiting.map((token, index) => ({
       ...tokenView(token),
       ...queue.waitFor(index),
@@ -48,7 +53,8 @@ export async function staffQueueView(line: Line) {
     /** What a new patient would get right now. */
     newToken: queue.waitFor(queue.waiting.length),
     seen: queue.seen,
-    averageWait: queue.averageWait,
+    called: queue.called,
+    averageWait: queue.averageWait && Math.round(queue.averageWait),
   };
 }
 

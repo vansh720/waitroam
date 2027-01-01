@@ -23,9 +23,8 @@ export function buildQueue(tokens: Token[], minutesPerPatient: number, now: Date
   const done = tokens.filter((token) => token.status === 'done');
 
   const pace = measurePace(done, minutesPerPatient);
-  const currentVisit = serving?.calledAt
-    ? Math.max(1, pace - minutesBetween(serving.calledAt, now))
-    : 0;
+  const minutesInside = serving?.calledAt ? minutesBetween(serving.calledAt, now) : 0;
+  const currentVisit = serving ? Math.max(1, pace - minutesInside) : 0;
 
   /** The wait for someone with this many people ahead of them, not counting the one inside. */
   const waitFor = (ahead: number) => {
@@ -33,7 +32,16 @@ export function buildQueue(tokens: Token[], minutesPerPatient: number, now: Date
     return { ahead, waitMinutes, expectedAt: addMinutes(now, waitMinutes) };
   };
 
-  return { serving, waiting, missed, seen: done.length, averageWait: averageWait(tokens), waitFor };
+  return {
+    serving,
+    minutesInside,
+    waiting,
+    missed,
+    seen: done.length,
+    pace,
+    ...measureWaits(tokens),
+    waitFor,
+  };
 }
 
 function byPlace(a: Token, b: Token) {
@@ -59,15 +67,14 @@ function median(values: number[]) {
   return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
 }
 
-/** How long today's patients waited before they were called, in minutes. */
-function averageWait(tokens: Token[]) {
+/** How many patients were called today, and how long they waited for it in minutes. */
+function measureWaits(tokens: Token[]) {
   const waits = tokens
     .filter((token) => token.calledAt)
     .map((token) => minutesBetween(token.createdAt, token.calledAt!));
 
-  return waits.length
-    ? Math.round(waits.reduce((total, minutes) => total + minutes, 0) / waits.length)
-    : null;
+  const total = waits.reduce((sum, minutes) => sum + minutes, 0);
+  return { called: waits.length, averageWait: waits.length ? total / waits.length : null };
 }
 
 /**

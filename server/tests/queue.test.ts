@@ -103,6 +103,7 @@ describe('calling the next patient', () => {
     const first = (await next(null)).body.queue;
     expect(line([first.serving])).toEqual([1]);
     expect(line(first.waiting)).toEqual([2, 3]);
+    expect(first).toMatchObject({ minutesPerPatient: 6, called: 1, serving: { minutesInside: 0 } });
 
     const second = (await next(first.serving.id)).body.queue;
     expect(line([second.serving])).toEqual([2]);

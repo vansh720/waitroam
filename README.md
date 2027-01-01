@@ -31,7 +31,8 @@ npm run dev
 
 The app opens on http://localhost:5173 and the server runs on http://localhost:4000.
 
-To see what a patient sees, open http://localhost:5173/c/aarogya-clinic and take a token.
+To see what a patient sees, open http://localhost:5173/c/aarogya-clinic and take a token. Then sign
+in as reception in another window and call them.
 
 The demo clinic has these logins. The password is `waitroam-demo` for all of them.
 

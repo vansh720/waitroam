@@ -36,6 +36,21 @@ describe('the order of the line', () => {
   });
 });
 
+describe('the day so far', () => {
+  it('counts who was called, how long they waited and how long the visit has taken', () => {
+    const serving = token(3, { status: 'serving', calledAt: minutesAgo(4) });
+    const queue = buildQueue([visit(1, 40, 5), visit(2, 30, 5), serving, token(4)], 6, now);
+
+    // They all joined 60 minutes ago, so they waited 20, 30 and 56 minutes.
+    expect(queue).toMatchObject({ seen: 2, called: 3, minutesInside: 4 });
+    expect(queue.averageWait).toBeCloseTo(106 / 3);
+  });
+
+  it('has no average before the first call', () => {
+    expect(buildQueue([token(1)], 6, now)).toMatchObject({ called: 0, averageWait: null });
+  });
+});
+
 describe('wait times', () => {
   it('counts the rest of the current visit and everyone ahead', () => {
     const serving = token(20, { status: 'serving', calledAt: minutesAgo(4) });

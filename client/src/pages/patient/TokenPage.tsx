@@ -6,6 +6,7 @@ import { TurnScreen } from '@/features/patient/screens/TurnScreen';
 import { WaitingScreen } from '@/features/patient/screens/WaitingScreen';
 import { LoadError, PatientLoading } from '@/features/patient/PatientMessage';
 import { useLanguage } from '@/i18n/language';
+import { staleSince } from '@/lib/query-client';
 
 /** One link for the whole visit. The screen follows the state of the token. */
 export function TokenPage() {
@@ -26,12 +27,10 @@ export function TokenPage() {
   }
 
   const token = query.data;
-  const isStale = query.isRefetchError || query.fetchStatus === 'paused';
-  const staleSince = isStale ? query.dataUpdatedAt : null;
 
   switch (token.status) {
     case 'waiting':
-      return <WaitingScreen token={token} staleSince={staleSince} />;
+      return <WaitingScreen token={token} staleSince={staleSince(query)} />;
     case 'serving':
       return <TurnScreen token={token} />;
     case 'missed':

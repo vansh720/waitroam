@@ -11,6 +11,12 @@ export class ApiError extends Error {
   }
 }
 
+/** What to tell staff. Patients get the message in their own language, see i18n. */
+export const errorMessage = (error: unknown) =>
+  error instanceof ApiError
+    ? error.message
+    : "We can't reach the server. Check your internet connection.";
+
 type ErrorBody = {
   error?: { code?: string; message?: string; fields?: Record<string, string> };
 };

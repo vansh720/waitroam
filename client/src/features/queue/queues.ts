@@ -1,0 +1,98 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+
+export type Doctor = { id: string; name: string; speciality: string; room: string };
+
+export type QueueToken = {
+  id: string;
+  publicId: string;
+  code: string;
+  source: 'qr' | 'walk_in' | 'appointment';
+  priority: boolean;
+  patientName: string | null;
+  phone: string | null;
+  callCount: number;
+  finishedAt: string | null;
+};
+
+type Place = { ahead: number; waitMinutes: number; expectedAt: string };
+export type WaitingToken = QueueToken & Place;
+
+export type Queue = {
+  doctor: Doctor;
+  minutesPerPatient: number;
+  serving: (QueueToken & { minutesInside: number }) | null;
+  /** In the order they will be called. */
+  waiting: WaitingToken[];
+  missed: QueueToken[];
+  /** What a new patient would get right now. */
+  newToken: Place;
+  seen: number;
+  called: number;
+  averageWait: number | null;
+};
+
+export type QueueAction =
+  /** `current` is the patient the screen shows as inside, so nobody is skipped by mistake. */
+  | { type: 'next'; doctorId: string; current: string | null }
+  | { type: 'call-again' | 'missed' | 'put-back' | 'cancel'; tokenId: string }
+  | { type: 'priority'; tokenId: string; priority: boolean };
+
+export type NewToken = { doctorId: string; name: string; phone: string; priority: boolean };
+
+const QUEUES_KEY = ['queues'];
+
+/** Every line the signed-in person can manage today. */
+export function useQueues() {
+  return useQuery({
+    queryKey: QUEUES_KEY,
+    queryFn: async () => (await api<{ queues: Queue[] }>('/queues')).queues,
+    refetchInterval: 5_000,
+    refetchOnWindowFocus: 'always',
+  });
+}
+
+export function useQueueAction() {
+  return useQueueChange((action: QueueAction) => {
+    switch (action.type) {
+      case 'next':
+        return post<{ queue: Queue }>(`/queues/${action.doctorId}/next`, {
+          current: action.current,
+        });
+      case 'priority':
+        return post<{ queue: Queue }>(`/tokens/${action.tokenId}/priority`, {
+          priority: action.priority,
+        });
+      default:
+        return post<{ queue: Queue }>(`/tokens/${action.tokenId}/${action.type}`);
+    }
+  });
+}
+
+export function useAddToken() {
+  return useQueueChange(({ doctorId, ...body }: NewToken) =>
+    post<{ tokenId: string; queue: Queue }>(`/queues/${doctorId}/tokens`, body),
+  );
+}
+
+const post = <T>(path: string, body: object = {}) =>
+  api<T>(path, { method: 'POST', body: JSON.stringify(body) });
+
+/** Every change answers with the updated line, which goes straight onto the screen. */
+function useQueueChange<Input, Result extends { queue: Queue }>(
+  change: (input: Input) => Promise<Result>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: change,
+    onSuccess: async ({ queue }) => {
+      // A refresh that started before the change would bring the old line back.
+      await queryClient.cancelQueries({ queryKey: QUEUES_KEY });
+      queryClient.setQueryData<Queue[]>(QUEUES_KEY, (queues) =>
+        queues?.map((other) => (other.doctor.id === queue.doctor.id ? queue : other)),
+      );
+    },
+    // Someone else has probably changed the line, so show what it looks like now.
+    onError: () => queryClient.invalidateQueries({ queryKey: QUEUES_KEY }),
+  });
+}

@@ -1,3 +1,5 @@
+import { timesText } from '@/lib/format';
+
 export const en = {
   otherLanguage: 'हिंदी',
 
@@ -56,7 +58,7 @@ export const en = {
   missed: {
     title: 'You missed your turn',
     text: (code: string, times: number) =>
-      `${code} was called ${times <= 1 ? 'once' : times === 2 ? 'twice' : `${times} times`}. Your token still works.`,
+      `${code} was called ${timesText(times)}. Your token still works.`,
     ifRejoin: 'If you rejoin now',
     note: 'Rejoin once you are at the clinic.',
     rejoin: "I'm here, rejoin the queue",

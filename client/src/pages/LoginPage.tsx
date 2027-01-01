@@ -2,10 +2,11 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Button } from '@/components/Button';
+import { ErrorNote } from '@/components/ErrorNote';
 import { Logo } from '@/components/Logo';
 import { TextField } from '@/components/TextField';
 import { useLogin, useSession } from '@/features/auth/session';
-import { ApiError } from '@/lib/api';
+import { ApiError, errorMessage } from '@/lib/api';
 
 export function LoginPage() {
   const session = useSession();
@@ -22,10 +23,6 @@ export function LoginPage() {
 
   const fields = login.error instanceof ApiError ? login.error.fields : {};
   const hasFieldErrors = Object.keys(fields).length > 0;
-  const message =
-    login.error instanceof ApiError
-      ? login.error.message
-      : "We can't reach the server. Check your internet connection.";
 
   return (
     <main className="grid min-h-dvh grid-rows-[auto_1fr] gap-4 p-4 sm:p-6 lg:grid-cols-[1.25fr_1fr] lg:grid-rows-1">
@@ -75,11 +72,7 @@ export function LoginPage() {
             }
           />
 
-          {login.isError && !hasFieldErrors && (
-            <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 font-medium text-danger">
-              {message}
-            </p>
-          )}
+          {login.isError && !hasFieldErrors && <ErrorNote>{errorMessage(login.error)}</ErrorNote>}
 
           <Button type="submit" busy={login.isPending} className="min-h-14">
             {login.isPending ? 'Signing in' : 'Sign in'}

@@ -3,6 +3,11 @@ import type { ComponentProps } from 'react';
 const variants = {
   primary: 'bg-wait text-white hover:brightness-110',
   outline: 'border-line bg-card hover:bg-field border-[1.5px]',
+  danger: 'border-line bg-card text-danger hover:bg-danger-soft border-[1.5px]',
+  /** For use on the green "in room now" colour. */
+  now: 'bg-now-deep text-white hover:brightness-125 focus-visible:outline-now-deep',
+  nowOutline:
+    'border-now-deep text-now-deep hover:bg-now-deep/10 focus-visible:outline-now-deep border-[1.5px]',
 };
 
 type ButtonProps = ComponentProps<'button'> & {

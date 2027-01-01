@@ -8,7 +8,8 @@ Each task is built, tested and pushed on its own.
       remove names and phone numbers after the day ends
 - [x] **4. Patient pages**: join from the QR code, live token, your turn, a few more minutes,
       missed turn, English and Hindi
-- [ ] **5. Reception dashboard**: both doctor queues, add a walk-in, token slip
+- [x] **5. Reception dashboard**: every doctor's queue, call, call again, missed, put back,
+      priority, cancel, add a walk-in, token slip to print
 - [ ] **6. Doctor screen**: current patient, call next, take a break
 - [ ] **7. Live updates**: Socket.IO on every screen, waiting room TV
 - [ ] **8. PWA**: install, offline token, push notifications, sound and vibration on your turn

@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/Button';
+import { ErrorNote } from '@/components/ErrorNote';
 import { TextField } from '@/components/TextField';
 import {
   isActive,
@@ -159,11 +160,7 @@ function JoinForm({ slug, doctors }: { slug: string; doctors: (Doctor & Place)[]
         <p className="mt-1.5 text-mute">{t.join.phoneNote}</p>
       </div>
 
-      {join.isError && !hasFieldErrors && (
-        <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 font-medium text-danger">
-          {errorText(join.error, t)}
-        </p>
-      )}
+      {join.isError && !hasFieldErrors && <ErrorNote>{errorText(join.error, t)}</ErrorNote>}
 
       <Button type="submit" busy={join.isPending} className="mt-auto min-h-14">
         {join.isPending ? t.join.submitting : t.join.submit}

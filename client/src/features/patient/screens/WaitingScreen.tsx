@@ -1,4 +1,5 @@
-import { Navigation, WifiOff } from 'lucide-react';
+import { Navigation } from 'lucide-react';
+import { OfflineNotice } from '@/components/OfflineNotice';
 import { useLanguage } from '@/i18n/language';
 import { CancelToken } from '../CancelToken';
 import { LineTrack } from '../LineTrack';
@@ -32,16 +33,7 @@ export function WaitingScreen({ token, staleSince }: WaitingScreenProps) {
       subtitle={`${doctor.name}, ${doctor.room}`}
     >
       {staleSince !== null && (
-        <div
-          role="status"
-          className="mt-4 flex items-center gap-3 rounded-2xl bg-[#10183a] px-4 py-3 text-white"
-        >
-          <WifiOff className="size-6 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-semibold">{t.offline.title}</p>
-            <p className="opacity-85">{t.offline.text(time(staleSince))}</p>
-          </div>
-        </div>
+        <OfflineNotice title={t.offline.title} text={t.offline.text(time(staleSince))} />
       )}
 
       <div className="mt-5">

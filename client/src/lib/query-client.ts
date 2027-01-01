@@ -1,4 +1,4 @@
-import { QueryCache, QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api';
 
 export const SESSION_KEY = ['session'];
@@ -19,5 +19,14 @@ export const queryClient = new QueryClient({
       retry: (count, error) =>
         count < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
     },
+    // By default a change made offline waits and runs later, when it may no longer be wanted.
+    mutations: { networkMode: 'always' },
   },
 });
+
+/** When the screen lost contact with the server, or null while it is up to date. */
+export function staleSince(
+  query: Pick<UseQueryResult, 'isRefetchError' | 'fetchStatus' | 'dataUpdatedAt'>,
+) {
+  return query.isRefetchError || query.fetchStatus === 'paused' ? query.dataUpdatedAt : null;
+}

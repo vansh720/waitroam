@@ -1,5 +1,6 @@
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
+import { formatTime } from '@/lib/format';
 import { storage } from '@/lib/storage';
 import { en, type Dictionary } from './en';
 import { hi } from './hi';
@@ -40,12 +41,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         storage.set('language', other);
         setLanguage(other);
       },
-      formatTime: (date, timezone) =>
-        new Intl.DateTimeFormat(`${language}-IN`, {
-          hour: 'numeric',
-          minute: '2-digit',
-          timeZone: timezone,
-        }).format(new Date(date)),
+      formatTime: (date, timezone) => formatTime(date, timezone, `${language}-IN`),
     }),
     [language],
   );
